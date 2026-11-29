@@ -254,9 +254,11 @@ src/
   vision/      手認識(MediaPipe ラッパー / ランドマーク履歴 / キャリブレーション計算)
   audio/       音(ビープ / 参照音 / 共有 AudioContext)
   songs/       楽曲 JSON・MusicXML 変換・追加曲の保存
+  analysis/    判定ログの集計(評価実験用。テスト対象)
   components/  React コンポーネント(画面)
 tools/
   musicxml2json.mjs  MusicXML → JSON 変換コマンド(変換本体は src/songs/musicxml.ts)
+  aggregate-logs.mjs 判定ログ(JSON)→ CSV 集計コマンド(集計本体は src/analysis/logStats.ts)
 gakufu/        元の楽譜ファイル(MusicXML)
 tests/         Vitest ユニットテスト(core / vision / midi / audio / songs / components)
 ```
