@@ -20,6 +20,7 @@
 - **行ごとの自己検算**が通る(合わない行は警告が付く)
 - 練習タブと記録のみタブを行き来しても、**選んだ曲が変わらない**(判定ログは今までどおり別々)
 - 手順書を読めば、実験当日に迷わず進められる
+- 仕様書(F-13・13 章・変更履歴)と README を更新した
 - `npm run test` が通る
 
 ## 仕様書の該当章
@@ -65,9 +66,20 @@ export type WarningCode =
   | "selfCheckMismatch"     // 行の内訳の合計がログ件数と合わない
   | "idFormat"              // 参加者 ID が決めた書式になっていない
   | "legacyFormat"          // mode / participantId の無い古い JSON
+  | "possibleDuplicate"     // 同じ試行を 2 回保存した疑い
+  | "noRightData"           // 右手の判定が 1 件も無い(主指標が出せない = 最も不良な試行)
+  | "modeMismatch"          // ID の条件と mode が食い違う(当日のタブ取り違え)
+  | "parseError"            // JSON の形が違う(指標は空欄にして 1 行だけ出す)
   | "noNotes";              // 打鍵が 1 つも無い
 
 export interface RunStats { /* 下の CSV の列と 1 対 1 */ }
+/**
+ * 1 試行ぶんを数える。**例外を投げない**。
+ * JSON の形が違うときは、指標を空欄にして warnings に "parseError" を入れた行を返す
+ * (1 ファイル 1 行の対応を崩さないため)。
+ * 【役割分担】JSON として読めない(構文が壊れている)ファイルは CLI 側でスキップして報告、
+ * 読めたが形が違うものはここで "parseError" の行にする
+ */
 export function computeRunStats(json: unknown, fileName: string): RunStats;
 /** 同じ試行を 2 回保存したものを見つける(participantId+songId+件数+先頭時刻が同じ) */
 export function markDuplicates(rows: RunStats[]): RunStats[];
@@ -85,7 +97,12 @@ export function markDuplicates(rows: RunStats[]): RunStats[];
   これに「判定不能をミス扱いした分」を足した値なので、**別の列に分けて出す**
 - **手の判定**: `soundResult` が `correct` / `finished` のときの `note.hand` を使う
   (`expectedNotes` は和音で複数あるので使わない)
-- **主指標は右手**。足切りも**右手の判定不能率**で行う(主指標と分母を揃えるため)
+- **判定不能率 = 判定不能数 ÷(運指 OK 数 + 運指ミス数 + 判定不能数)**
+  - 右手の判定不能率 = `rightUndetermined ÷ (rightJudged + rightUndetermined)`
+  - **足切りはこの「右手の判定不能率」で行う**(主指標と分母を揃えるため)
+  - **右手の分母が 0 のときは必ず `noRightData` の警告を出す**。
+    そうしないと、右手が 1 打鍵も判定されなかった**最も不良な試行が「警告なし」に見えてしまう**
+- `undeterminedTreatedAsMiss` は `fingerUndetermined` の**部分集合**(内訳列を足し算しないこと)
 
 **行ごとの自己検算**(どれかが合わなければ警告):
 
@@ -93,6 +110,8 @@ export function markDuplicates(rows: RunStats[]): RunStats[];
 - `fingerNotApplicable === noteMisses + duplicateIgnored`
 - `counts.fingerMisses === fingerMiss + undeterminedTreatedAsMiss`
 - `counts.totalNoteOns === log.length`
+- `counts.noteMisses === noteMisses` / `counts.undetermined === fingerUndetermined`
+  (`notApplicable` が 4 ケースを束ねているので、`noteMisses` の数え方が最も間違えやすい)
 
 **CSV の列**
 
@@ -116,6 +135,7 @@ export function markDuplicates(rows: RunStats[]): RunStats[];
 - `skippedEventCount` = `skipJump` と `finished` の `skippedEventIndices` を **Set で合併**して数える
   (素朴に足すと範囲が重なったとき二重に数える)
 - 比率は分母 0 なら空欄(0 除算にしない)
+- `exportedAt` は Excel が日付として自動変換し、表示が変わることがある(値は壊れない)
 
 **参加者 ID の分解**
 
@@ -125,7 +145,11 @@ export function markDuplicates(rows: RunStats[]): RunStats[];
   (pre と post はどちらの条件でも `mode` が `recordOnly` になるため、ID に入れないと復元できない)
 - **英数字とハイフンのみ・16 文字以内**(`resultJson.ts` がファイル名を 16 文字で切り、
   英数字・`-`・`_` 以外を `_` に置換するため。`P01-Aon-post` で 12 文字)
+- 書式: `^(P\d{2})-([A-Z])(on|of)-(pre|t[1-3]|post)$`
 - 分解できなければ `idFormat` の警告を出し、生の文字列だけ載せる(手入力は崩れる前提で扱う)
+- **ID の条件と `mode` を突き合わせる**(`modeMismatch`):
+  `t1`〜`t3` は `on` → `normal` / `of` → `recordOnly`、`pre` と `post` は常に `recordOnly`。
+  **当日のタブ取り違え(B が防ごうとしている事故の本体)を後から検出できる唯一の手段**なので必ず入れる
 
 ### A-2. `tools/aggregate-logs.mjs`(新規・CLI)
 
@@ -169,8 +193,9 @@ export function resolveSelectedSong(songs: readonly Song[], selectedId: string |
 - **`switchSong` のリセット処理を必ず残す**。
   今の `switchSong` は曲を変えるだけでなく `lastEntry` / `message` / `paused` / `showResult` /
   `onMark(null)` も戻している。暗黙のフォールバックに任せると、
-  **結果画面が開いたまま曲だけ差し替わり、新しい曲名 + 空ログの JSON を保存できてしまう**
-  (実験データとして致命的)。
+  **一時停止のまま曲が変わる / 直前の判定表示とカメラの打鍵マーカーが前の曲のまま残る**。
+  (結果画面は全画面オーバーレイなので、開いている間は曲を切り替えられない。
+  当初考えた「空ログを保存できてしまう」経路には届かないが、リセット自体は安く正しいので残す)
   → `switchSong(next)` を「`onChangeSelectedSong(next.id)` + 既存のローカルリセット」に書き換える
 - `handleSongRemoved` は今までどおり、選択中の曲が消えたら明示的に `switchSong(next[0])` を呼ぶ
   (`resolveSelectedSong` は保険として残す)
@@ -243,6 +268,9 @@ export function resolveSelectedSong(songs: readonly Song[], selectedId: string |
 - `durationSec` が最初と最後の打鍵の差。打鍵 0 件なら null
 - 壊れた JSON(キーが無い)で例外にならず、分かるエラーを返す
 - **`mode` と設定がそのまま列に出る**
+- 右手の判定が 0 件のとき `noRightData` が出る
+- ID の条件と mode が食い違うとき `modeMismatch` が出る(`t1` が `of` なのに `normal` など)
+- 形の違う JSON で `parseError` の行が 1 行返る(例外を投げない)
 
 `tests/components/songSelection.test.ts`(新規):
 
@@ -255,7 +283,7 @@ export function resolveSelectedSong(songs: readonly Song[], selectedId: string |
 
 1. 「P4: 練習」でロンドン橋を選ぶ → 「実験: 記録のみ」に切り替えても**ロンドン橋のまま**
 2. 戻っても同じ。**判定ログは混ざらない**(切り替えると打鍵数が 0 に戻る)
-3. 結果画面を開いたまま曲を切り替えても、**結果画面が閉じて状態が初期化**される
+3. **一時停止中に曲を切り替えると一時停止が解除され**、直前の判定表示と打鍵マーカーが消える
 4. 曲を削除したとき、先頭の曲に戻って壊れない
 5. 記録のみと通常でそれぞれ JSON を保存し、`node tools/aggregate-logs.mjs <フォルダ>` を実行
    → CSV ができる。**Excel で開いて日本語が化けない**
