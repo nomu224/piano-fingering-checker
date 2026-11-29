@@ -21,6 +21,10 @@ export default function App() {
   const [calibrationInfo, setCalibrationInfo] = useState<CalibrationInfo | null>(null);
   // 練習の設定(F-07: メモリ内のみ保持)
   const [settings, setSettings] = useState<PracticeSettings>(DEFAULT_SETTINGS);
+  // 選んでいる曲(F-13)。練習タブと記録のみタブで共有する。
+  // タブを切り替えるたびに先頭の曲に戻ると、実験で違う曲を弾かせる事故になるため。
+  // ※ 共有するのは「どの曲か」だけ。判定ログはタブごとに別のまま
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
   // MIDI デバイスの選択(F-01)。タブ切替や画面の再マウントで選択が消えないよう App が保持する
   const midi = useMidiDevices();
   // 音を出せる状態か(ブラウザの自動再生制限。false の間は案内を出す)
@@ -105,6 +109,8 @@ export default function App() {
           settings={settings}
           onChangeSettings={setSettings}
           midi={midi}
+          selectedSongId={selectedSongId}
+          onChangeSelectedSong={setSelectedSongId}
         />
       )}
       {/* 記録のみモード(F-13)。
@@ -120,6 +126,8 @@ export default function App() {
           settings={settings}
           onChangeSettings={setSettings}
           midi={midi}
+          selectedSongId={selectedSongId}
+          onChangeSelectedSong={setSelectedSongId}
         />
       )}
     </div>

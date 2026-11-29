@@ -49,6 +49,7 @@ import { isRealKeyboardConnected, midiStatusText } from "./useMidiDevices";
 import { ResultScreen } from "./ResultScreen";
 import { toScorePosition } from "./scoreCursor";
 import { ScoreView } from "./ScoreView";
+import { resolveSelectedSong } from "./songSelection";
 import { SongImport } from "./SongImport";
 import { SettingsModal } from "./SettingsModal";
 import { useHandCamera } from "./useHandCamera";
@@ -77,6 +78,13 @@ interface Props {
    * 一切出さない。既定 false = 通常の練習。
    */
   recordOnly?: boolean;
+  /**
+   * 選んでいる曲の ID(F-13)。App が保持してタブ間で共有する。
+   * 実験中に練習タブと記録のみタブを行き来するため、切り替えで曲が戻ると
+   * 違う曲を弾かせる事故になる。※ 判定ログは共有しない(タブごとに別セッション)
+   */
+  selectedSongId: string | null;
+  onChangeSelectedSong: (id: string) => void;
 }
 
 export function PracticeScreen({
@@ -85,6 +93,8 @@ export function PracticeScreen({
   onChangeSettings,
   midi,
   recordOnly = false,
+  selectedSongId,
+  onChangeSelectedSong,
 }: Props) {
   if (calibrationInfo) {
     return (
@@ -94,6 +104,8 @@ export function PracticeScreen({
         onChangeSettings={onChangeSettings}
         midi={midi}
         recordOnly={recordOnly}
+        selectedSongId={selectedSongId}
+        onChangeSelectedSong={onChangeSelectedSong}
       />
     );
   }
@@ -107,6 +119,8 @@ export function PracticeScreen({
       onChangeSettings={onChangeSettings}
       midi={midi}
       recordOnly={recordOnly}
+      selectedSongId={selectedSongId}
+      onChangeSelectedSong={onChangeSelectedSong}
       cameraArea={
         <div style={{ background: "#3e3a26", padding: 12, borderRadius: 8, marginBottom: 12 }}>
           <strong style={{ color: "#ffd54f" }}>音判定のみモードで練習中</strong>
@@ -127,12 +141,16 @@ function PracticeWithCamera({
   onChangeSettings,
   midi,
   recordOnly,
+  selectedSongId,
+  onChangeSelectedSong,
 }: {
   info: CalibrationInfo;
   settings: PracticeSettings;
   onChangeSettings: (next: PracticeSettings) => void;
   midi: UseMidiDevices;
   recordOnly: boolean;
+  selectedSongId: string | null;
+  onChangeSelectedSong: (id: string) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const markRef = useRef<NoteOnMark | null>(null);
@@ -245,6 +263,8 @@ function PracticeWithCamera({
       midi={midi}
       cameraArea={cameraArea}
       recordOnly={recordOnly}
+      selectedSongId={selectedSongId}
+      onChangeSelectedSong={onChangeSelectedSong}
     />
   );
 }
@@ -267,6 +287,9 @@ interface CoreProps {
   cameraArea: ReactNode;
   /** 記録のみモード(F-13)。フィードバックを一切出さない */
   recordOnly?: boolean;
+  /** 選んでいる曲の ID(F-13。App が保持してタブ間で共有する) */
+  selectedSongId: string | null;
+  onChangeSelectedSong: (id: string) => void;
 }
 
 function PracticeCore({
@@ -278,11 +301,16 @@ function PracticeCore({
   midi,
   cameraArea,
   recordOnly = false,
+  selectedSongId,
+  onChangeSelectedSong,
 }: CoreProps) {
   // 曲一覧は state に持つ。getAllSongs() を毎描画で呼ぶと曲オブジェクトの参照が毎回変わり、
   // 判定エンジンが作り直されて練習の進行が消えるため、追加・削除のときだけ作り直す
   const [songList, setSongList] = useState<Song[]>(() => getAllSongs());
-  const [song, setSong] = useState<Song>(songList[0]);
+  // 選んでいる曲は App が ID で持つ(タブを切り替えても変わらないように。F-13)。
+  // ここでは一覧の中から引き直すだけ。resolveSelectedSong は一覧の要素そのものを返すので、
+  // 参照が変わらず、下の「曲が変わったら判定エンジンを作り直す」判定が誤作動しない
+  const song = resolveSelectedSong(songList, selectedSongId);
 
   // クラスインスタンスは ref に保持(再レンダリングで作り直さない)
   const keyboardRef = useRef<VirtualMidiKeyboard | null>(null);
@@ -430,9 +458,11 @@ function PracticeCore({
   // 直前の打鍵が運指ミスなら、文字の判定表示は省く(指の表示と同じ内容になるため)
   const isFingerMiss = lastEntry?.fingering.kind === "miss";
 
-  /** 曲を切り替えるときの共通リセット(曲の追加・削除でも同じ状態に戻す) */
+  /** 曲を切り替えるときの共通リセット(曲の追加・削除でも同じ状態に戻す)
+      ※ ID を変えるだけでは足りない。一時停止・直前の判定表示・打鍵マーカーが
+         前の曲のまま残ってしまうため、ここのリセットは必ず通すこと */
   const switchSong = (next: Song) => {
-    setSong(next);
+    onChangeSelectedSong(next.id);
     setLastEntry(null);
     setMessage("");
     setPaused(false);
