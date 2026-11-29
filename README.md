@@ -235,6 +235,43 @@ npm run build      # dist/ に本番ビルド(PWA の manifest と Service Worke
 npm run preview    # ビルド結果をローカルで確認
 ```
 
+## 評価実験のデータを集計する
+
+練習の結果画面から保存した判定ログ(JSON)を、まとめて 1 枚の CSV にします。
+卒業研究の評価実験では 1 人 10 試行 × 10 人で 100 個の JSON になるため、手作業では集計できません。
+
+```bash
+node tools/aggregate-logs.mjs ./experiment-logs ./results.csv
+```
+
+- 第 1 引数は JSON を入れたフォルダ。**サブフォルダも読みます**(参加者ごとに分けても可)
+- 第 2 引数を省くと、そのフォルダに `results.csv` を作ります
+- CSV は **UTF-8 BOM 付き**なので、Excel でそのまま開けます(日本語が化けません)
+- 1 行 = 1 試行。主指標は **`rightMissRate`(右手の運指ミス率)**
+
+**数え方**(`src/analysis/logStats.ts`。ユニットテストで固定):
+
+- 運指ミス率 = 運指ミス数 ÷(運指 OK 数 + 運指ミス数)
+  → 分母は「音が正解で、かつ指を特定できた打鍵」。音を間違えての弾き直しは分母に入りません
+- 判定不能(指を特定できなかった)は分母にも分子にも入れず、**判定不能率**として別に出します
+- 分母は試行ごとに変わる(途中で止めた・弾き飛ばした)ので、
+  **`fingerJudged`(分母)と `finished`(完走したか)を必ず一緒に見てください**
+
+実行すると、注意が必要な試行を画面に一覧で出します。
+
+| 警告 | 意味 |
+|------|------|
+| `highUndetermined` | 右手の判定不能率が高い(分析から外すか検討) |
+| `noRightData` | 右手の判定が 1 件も無い(主指標が出せない) |
+| `noCamera` | カメラ起動前に弾いた打鍵がある |
+| `modeMismatch` | ID の条件と記録モードが食い違う(タブの取り違え) |
+| `feedbackOffInNormal` | 通常モードなのに音が OFF(アプリあり条件が成立していない) |
+| `possibleDuplicate` | 同じ試行を 2 回保存した疑い |
+| `countsMismatch` / `selfCheckMismatch` | 数え直しが合わない(集計の不具合かデータ破損) |
+
+※ このスクリプトにも Node.js **22.18 以上**が必要です。
+※ 実験の進め方は [docs/experiment-protocol.md](docs/experiment-protocol.md) を参照。
+
 ## 同梱物のライセンス
 
 - `public/mediapipe/` の WASM ランタイムと手認識モデル `hand_landmarker.task` は
