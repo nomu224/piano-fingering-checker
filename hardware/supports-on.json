@@ -1,0 +1,32 @@
+{
+  "type": "process",
+  "name": "0.20mm Standard supports",
+  "inherits": "fdm_process_single_0.20",
+  "from": "User",
+  "instantiation": "true",
+  "description": "It has a general layer height, and results in general layer lines and printing quality. It is suitable for most general printing cases.",
+  "default_acceleration": [
+    "6000"
+  ],
+  "elefant_foot_compensation": "0.075",
+  "enable_arc_fitting": "1",
+  "travel_speed": [
+    "700"
+  ],
+  "compatible_printers": [
+    "Bambu Lab A1 0.4 nozzle"
+  ],
+  "enable_support": "1",
+  "support_type": "normal(auto)",
+  "support_threshold_angle": "45",
+  "wall_loops": "5",
+  "brim_type": "outer_only",
+  "brim_width": "5",
+  "outer_wall_speed": "120",
+  "initial_layer_speed": "40",
+  "support_on_build_plate_only": "1",
+  "curr_bed_type": "Textured PEI Plate",
+  "sparse_infill_density": "100%",
+  "top_shell_layers": "5",
+  "bottom_shell_layers": "4"
+}
