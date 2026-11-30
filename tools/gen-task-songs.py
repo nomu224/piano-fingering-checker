@@ -90,7 +90,9 @@ def musicxml(title, song):
                        "<time><beats>4</beats><beat-type>4</beat-type></time>"
                        "<staves>2</staves>"
                        "<clef number=\"1\"><sign>G</sign><line>2</line></clef>"
-                       "<clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes>")
+                       # 左手もト音記号にする(参加者がヘ音記号を読めない可能性があるため)。
+                       # 左右の判定は staff 番号で行われるので、記号を変えても左手のままになる
+                       "<clef number=\"2\"><sign>G</sign><line>2</line></clef></attributes>")
         for midi, finger, dur, _pos in m:
             step, octv = NAMES[midi]
             out.append("      <note>"
