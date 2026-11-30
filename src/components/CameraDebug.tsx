@@ -2,19 +2,21 @@
 //
 // - カメラの選択と getUserMedia によるプレビュー(useHandCamera フックに共通化)
 // - MediaPipe Hands で両手 21 点を検出し、プレビューに重ねて描画
-// - ミラー切替は CSS 変換で「表示だけ」反転する(F-01: 座標系に反転を持ち込まない。初期値は反転なし)
+// - ミラー切替は CSS 変換で「表示だけ」反転する(F-01: 座標系に反転を持ち込まない)。
+//   初期値は MIRROR_PREVIEW_DEFAULT(鏡リグでは反転表示で起動する)
 // - 検出した手の数・handedness・fps を表示(12 章: 認識状態のリアルタイム表示)
 // ※ 正式なセットアップ画面 S-01 は後続フェーズ。これは P2 完了条件の確認用の仮画面。
 
 import { useCallback, useRef, useState } from "react";
+import { MIRROR_PREVIEW_DEFAULT } from "../core/constants";
 import type { LandmarkFrame } from "../core/types";
 import { drawLandmarks } from "./drawLandmarks";
 import { useHandCamera } from "./useHandCamera";
 
 export function CameraDebug() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  // ミラー(左右反転)。F-01 の指定によりデフォルトは反転なし
-  const [mirror, setMirror] = useState(false);
+  // ミラー(左右反転)。初期値は構成に合わせて constants で切り替える(F-01)
+  const [mirror, setMirror] = useState(MIRROR_PREVIEW_DEFAULT);
   const [handsInfo, setHandsInfo] = useState("検出なし");
 
   /** 毎フレーム: ランドマーク描画と認識状態の更新 */

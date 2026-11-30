@@ -11,6 +11,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   CALIBRATION_MAX_DEVIATION_SEMITONES,
   CALIBRATION_RECOMMENDED_REF_DISTANCE,
+  MIRROR_PREVIEW_DEFAULT,
 } from "../core/constants";
 import { getReferenceTone } from "../audio/referenceTone";
 import { estimateFinger, noteToX } from "../core/fingerEstimator";
@@ -245,7 +246,8 @@ export function CalibrationDebug({ onCalibrated, midi }: Props) {
   const keyboardRef = useRef<VirtualMidiKeyboard | null>(null);
   keyboardRef.current ??= new VirtualMidiKeyboard();
 
-  const [mirror, setMirror] = useState(false);
+  // ミラー(左右反転)表示。初期値は構成に合わせて constants で切り替える(F-01)
+  const [mirror, setMirror] = useState(MIRROR_PREVIEW_DEFAULT);
   const [wizard, dispatch] = useReducer(wizardReducer, INITIAL_STATE);
 
   // 毎フレームの描画コールバックから最新のウィザード状態・ミラー設定を参照するための ref

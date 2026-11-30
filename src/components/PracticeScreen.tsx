@@ -21,6 +21,7 @@ import {
 } from "react";
 import { FeedbackSound } from "../audio/feedback";
 import { getReferenceTone } from "../audio/referenceTone";
+import { MIRROR_PREVIEW_DEFAULT } from "../core/constants";
 import { noteToX } from "../core/fingerEstimator";
 import { PracticeJudge } from "../core/judge";
 import type {
@@ -157,7 +158,7 @@ function PracticeWithCamera({
 
   // ミラー(左右反転)表示。CSS で表示だけ反転し、座標系には反転を持ち込まない(F-01)。
   // 表示のみの変更なのでキャリブレーション・判定には影響しない
-  const [mirror, setMirror] = useState(false);
+  const [mirror, setMirror] = useState(MIRROR_PREVIEW_DEFAULT);
   const mirrorRef = useRef(mirror);
   mirrorRef.current = mirror;
 
