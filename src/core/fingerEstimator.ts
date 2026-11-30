@@ -7,14 +7,14 @@
 // 対象の手(hand)は譜面イベントの note から与えられる(P3 のデバッグ画面ではトグルで選択)。
 //
 // TODO(仕様書 7.2 の拡張余地。初期実装では不要):
-// - Note On 直前数フレームの指先 y 座標の速度(下降検出)を加味する
+// - Note On 直前数フレームの指先 y 座標の速度(下降検出)を加味する。
+//   ただし鏡で鍵盤をほぼ真上から見る現在の配置では、押し下げがカメラの奥行き方向になり
+//   画面上ではほとんど動かないため効果がない。横から見る配置に変えた場合にのみ有効
 // - カメラの遅延と MIDI のタイムスタンプの補正
 
 import {
   FINGER_AMBIGUOUS_MARGIN_SEMITONES,
   FINGER_MAX_DISTANCE_SEMITONES,
-  FINGER_Y_TIEBREAK_MIN_DIFF,
-  MIRROR_VIEW,
 } from "./constants";
 import type {
   DetectedHand,
@@ -135,7 +135,6 @@ export function estimateFinger(
     return {
       finger: (i + 1) as FingerNumber, // 親指=1 〜 小指=5
       distance: Math.abs(tip.x - kx) / unit,
-      y: tip.y,
     };
   }).sort((a, b) => a.distance - b.distance);
 
@@ -149,25 +148,15 @@ export function estimateFinger(
 
   const margin = second.distance - first.distance;
 
-  // ロジック 5b: 1 位と 2 位が拮抗 → y 座標を第 2 の判定材料に使う
-  // 押下した指先は鍵盤に近い側にある。鍵盤側が画像の上下どちらかは映像の取り方で決まる:
-  // ・鏡を使わない構成 → 画像の下(y が大きい方を採用)
-  // ・鏡で写す構成     → 上下が反転するので画像の上(y が小さい方を採用)
+  // ロジック 5b: 1 位と 2 位が拮抗 → 判定不能
+  //
+  // 【重要】ここで y 座標を見て勝者を決めてはいけない(仕様書 7.2)。
+  // 鏡で鍵盤をほぼ真上から見る配置では、画面の上下は「押しているか」ではなく
+  // 「鍵盤のどこまで奥に指を置いたか」しか表さず、指の長さの差(中指が長く親指が短い)で
+  // 押していない指を選んでしまう。
+  // 正しく弾いているのにミスと指摘するのが最も害の大きい誤りなので、迷ったら黙る。
   if (margin < FINGER_AMBIGUOUS_MARGIN_SEMITONES) {
-    const yDiff = Math.abs(first.y - second.y);
-    if (yDiff < FINGER_Y_TIEBREAK_MIN_DIFF) {
-      // y 座標も僅差 → 判定不能
-      return { status: "undetermined", reason: "ambiguous" };
-    }
-    const firstIsNearerKeys = MIRROR_VIEW ? first.y < second.y : first.y > second.y;
-    const winner = firstIsNearerKeys ? first : second;
-    return {
-      status: "estimated",
-      finger: winner.finger,
-      distanceSemitones: winner.distance,
-      marginSemitones: margin,
-      usedYTieBreak: true,
-    };
+    return { status: "undetermined", reason: "ambiguous" };
   }
 
   // ロジック 4: 最小距離の指先を「押した指」と推定
@@ -176,6 +165,5 @@ export function estimateFinger(
     finger: first.finger,
     distanceSemitones: first.distance,
     marginSemitones: margin,
-    usedYTieBreak: false,
   };
 }

@@ -4,10 +4,11 @@
 // ウィザードの UI は components/CalibrationDebug.tsx が担い、ここは純 TypeScript の計算のみ
 // (ブラウザ API 非依存・ユニットテスト対象)。
 //
-// 前提: カメラは鍵盤の上方に設置し、映像の下側が鍵盤になる向きで使う
-// (ウィザードのガイド文にも明記する)。
+// 前提: 鏡で鍵盤を写す構成では、カメラは鍵盤をほぼ真上から見る角度になる。
+// この配置では画面の上下(y)が「押しているか」ではなく「鍵盤のどこまで奥に指を置いたか」
+// しか表さないため、**y から押した指を推測してはならない**(仕様書 F-03 手順 2)。
+// 押す指はウィザードが指定する(人差し指)。
 
-import { MIRROR_VIEW } from "../core/constants";
 import { absSemitoneWidth, noteToX } from "../core/fingerEstimator";
 import type { KeyboardCalibration, LandmarkFrame } from "../core/types";
 
@@ -15,42 +16,45 @@ import type { KeyboardCalibration, LandmarkFrame } from "../core/types";
 export interface ReferencePoint {
   /** 押された鍵盤のノート番号(MIDI から取得) */
   midi: number;
-  /** そのとき最も下(鍵盤側)にあった指先の x 座標(正規化) */
+  /** そのとき記録した人差し指の指先の x 座標(正規化) */
   x: number;
 }
 
-/** フレーム内の「最も下(鍵盤側)にある指先」の座標。手が無ければ null */
-export interface LowestFingertip {
+/** 指先 1 点の座標(正規化) */
+export interface FingertipPoint {
   x: number;
   y: number;
 }
 
-/** 指先ランドマークの index(MediaPipe Hands) */
-const FINGERTIP_LANDMARK_INDICES = [4, 8, 12, 16, 20] as const;
+/** getFingertip が記録できなかった理由 */
+export type FingertipFailure = "noHand" | "multipleHands";
+
+/** getFingertip の結果。記録できたときだけ point が入る */
+export type FingertipResult =
+  | { ok: true; point: FingertipPoint }
+  | { ok: false; reason: FingertipFailure };
+
+/** 人差し指の指先ランドマークの index(MediaPipe Hands) */
+const INDEX_FINGERTIP_LANDMARK = 8;
 
 /**
- * フレーム内の全検出手・全指先から「鍵盤側にある」指先を返す(F-03 手順 2)。
- * どの鍵盤をどの手・どの指で押すかはユーザーの任意のため、両手すべての指先を候補にする。
+ * 基準鍵盤を押した指先の座標を返す(F-03 手順 2・3・5)。
  *
- * 鍵盤側が画像の上下どちらかは、映像の取り方で決まる(仕様書 F-03 手順 2):
- * ・鏡を使わない構成 → 画像の下(y が最大)
- * ・鏡で写す構成(MIRROR_VIEW) → 上下が反転するので画像の上(y が最小)
+ * **押した指を推測しない。** ウィザードが「人差し指で押してください」と指示し、
+ * ここは人差し指のランドマークをそのまま読むだけにする。
+ * 以前は「画像の端にある指先 = 押した指」と推測していたが、鍵盤をほぼ真上から見る配置では
+ * 画面の上下が鍵盤の奥行きしか表さず、指の長さの差(中指が長く親指が短い)で
+ * 押していない指を拾ってしまい、鍵盤の位置そのものがずれていた(2026-11-30 に実機で発覚)。
  *
- * ここを間違えると、押した指ではなく手首側の別の指の位置を基準にしてしまい、
- * 鍵盤の位置そのものがずれて、以降の運指判定がほぼ全部外れる。
+ * どちらの手で押してもよい(作るのはノート番号と画像 x の対応表だけで、手の左右は結果に影響しない)。
+ * ただし両手が映っているとどちらの人差し指か決められないため、片手だけ映してもらう。
  */
-export function findLowestFingertip(frame: LandmarkFrame): LowestFingertip | null {
-  let best: LowestFingertip | null = null;
-  for (const hand of frame.hands) {
-    for (const i of FINGERTIP_LANDMARK_INDICES) {
-      const tip = hand.landmarks[i];
-      const nearerKeys = best === null || (MIRROR_VIEW ? tip.y < best.y : tip.y > best.y);
-      if (nearerKeys) {
-        best = { x: tip.x, y: tip.y };
-      }
-    }
-  }
-  return best;
+export function getFingertip(frame: LandmarkFrame): FingertipResult {
+  if (frame.hands.length === 0) return { ok: false, reason: "noHand" };
+  // 2 つ以上(MediaPipe が同じ手を二重検出した場合も含む)は、どちらの人差し指か決められない
+  if (frame.hands.length > 1) return { ok: false, reason: "multipleHands" };
+  const tip = frame.hands[0].landmarks[INDEX_FINGERTIP_LANDMARK];
+  return { ok: true, point: { x: tip.x, y: tip.y } };
 }
 
 /**

@@ -38,20 +38,6 @@ export const LANDMARK_HISTORY_SIZE = 5;
 export const SWAP_HANDEDNESS = true;
 
 /**
- * 鏡で鍵盤を写す構成か(仕様書 F-03 手順 2 / 7.2)。
- *
- * タブレットのカメラの前に斜めの鏡を置くと、映像は左右だけでなく**上下(手前と奥)も反転**する。
- * そのため「鍵盤を押している指先は画像の下にある」という前提が逆になり、
- * - キャリブレーションで押した指とは違う指の位置を記録してしまう
- * - 指が拮抗したときのタイブレークが逆の指を選ぶ
- * という不具合が出る(2026-11-16 に実機で発覚。親指で押しても薬指と判定された)。
- *
- * true のときは「鍵盤側 = 画像の上(y が小さい)」として扱う。
- * ※ 鏡を使わない構成に戻す場合は false に戻すこと。
- */
-export const MIRROR_VIEW = true;
-
-/**
  * カメラプレビューを左右反転して表示した状態で起動するか(仕様書 F-01)。
  *
  * 反転はあくまで**表示だけ**で、ランドマーク座標も handedness も生映像基準のまま扱う
@@ -61,7 +47,7 @@ export const MIRROR_VIEW = true;
  * そのまま表示すると鏡文字のように見えて手の左右が分かりにくい。
  * 毎回チェックボックスを押し直す手間をなくすため、既定で反転表示にする(開発者要望)。
  *
- * ※ 鏡を使わない構成に戻す場合は false に戻すこと(SWAP_HANDEDNESS / MIRROR_VIEW も同様)。
+ * ※ 鏡を使わない構成に戻す場合は false に戻すこと(SWAP_HANDEDNESS も同様)。
  */
 export const MIRROR_PREVIEW_DEFAULT = true;
 
@@ -73,14 +59,10 @@ export const MIRROR_PREVIEW_DEFAULT = true;
 export const FINGER_MAX_DISTANCE_SEMITONES = 0.6;
 
 /**
- * 1 位と 2 位の距離差がこれ未満なら拮抗とみなし、y 座標を第 2 の判定材料に使う(仕様書 7.2)。
+ * 1 位と 2 位の距離差がこれ未満なら拮抗とみなし、**判定不能**とする(仕様書 7.2)。
+ * 以前は y 座標でどちらかを選んでいたが、鍵盤をほぼ真上から見る配置では y が押下を表さないため廃止した。
  */
 export const FINGER_AMBIGUOUS_MARGIN_SEMITONES = 0.25;
-
-/**
- * 拮抗時の y 座標差がこれ未満(画像高さの 2%。正規化座標なので 0.02)なら判定不能(仕様書 7.2)。
- */
-export const FINGER_Y_TIEBREAK_MIN_DIFF = 0.02;
 
 // ---- キャリブレーション(仕様書 F-03)のパラメータ ----
 

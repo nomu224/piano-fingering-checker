@@ -3,9 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildCalibration,
   deviationSemitones,
-  findLowestFingertip,
+  getFingertip,
 } from "../../src/vision/calibration";
-import { MIRROR_VIEW } from "../../src/core/constants";
 import type { DetectedHand, Hand, LandmarkFrame } from "../../src/core/types";
 
 /** テスト用の手を作るヘルパー(指先 5 点のみ指定、他はダミー) */
@@ -22,50 +21,52 @@ function frameWith(...hands: DetectedHand[]): LandmarkFrame {
   return { timestampMs: 0, hands };
 }
 
-describe("findLowestFingertip(鍵盤側の指先)", () => {
-  // 鍵盤側が画像の上下どちらかは映像の取り方で決まる(仕様書 F-03 手順 2)。
-  // 鏡を使う構成(MIRROR_VIEW)では上下が反転するため、期待値も反転させる。
-  const nearKeys = (whenMirror: number, whenNormal: number) =>
-    MIRROR_VIEW ? whenMirror : whenNormal;
+describe("getFingertip(基準記録で読む人差し指)", () => {
+  // 押した指を y から推測せず、人差し指(landmark 8)を直接読む(仕様書 F-03 手順 2)。
+  // 鍵盤をほぼ真上から見る配置では y が押下を表さないため、推測方式は廃止した。
 
-  it("手が無ければ null", () => {
-    expect(findLowestFingertip(frameWith())).toBeNull();
+  it("手が無ければ noHand", () => {
+    expect(getFingertip(frameWith())).toEqual({ ok: false, reason: "noHand" });
   });
 
-  it("全指先から鍵盤側のものを選ぶ", () => {
-    const pressedY = nearKeys(0.1, 0.9); // 押している指先(鍵盤に最も近い)
+  it("人差し指(2 番目の指先)を返す。他の指がどこにあっても影響しない", () => {
     const h = hand([
-      { x: 0.1, y: 0.5 },
-      { x: 0.2, y: pressedY },
-      { x: 0.3, y: 0.6 },
-      { x: 0.4, y: 0.4 },
-      { x: 0.5, y: 0.35 },
+      { x: 0.1, y: 0.05 }, // 親指が画像のいちばん上にあっても
+      { x: 0.2, y: 0.9 }, // 人差し指を読む
+      { x: 0.3, y: 0.1 },
+      { x: 0.4, y: 0.08 },
+      { x: 0.5, y: 0.02 },
     ]);
-    expect(findLowestFingertip(frameWith(h))).toEqual({ x: 0.2, y: pressedY });
+    expect(getFingertip(frameWith(h))).toEqual({ ok: true, point: { x: 0.2, y: 0.9 } });
   });
 
-  it("両手が映っていれば両方の指先が候補になる(どの手で押すかは任意)", () => {
+  it("どちらの手でもよい(左手だけでも読む)", () => {
     const left = hand(
       [
         { x: 0.1, y: 0.5 },
-        { x: 0.15, y: nearKeys(0.05, 0.95) }, // 左手の人差し指が鍵盤側
+        { x: 0.15, y: 0.4 },
         { x: 0.2, y: 0.5 },
         { x: 0.25, y: 0.5 },
         { x: 0.3, y: 0.5 },
       ],
       "L",
     );
-    const right = hand([
-      { x: 0.6, y: 0.5 },
-      { x: 0.65, y: nearKeys(0.2, 0.8) },
-      { x: 0.7, y: 0.5 },
-      { x: 0.75, y: 0.5 },
-      { x: 0.8, y: 0.5 },
-    ]);
-    expect(findLowestFingertip(frameWith(left, right))).toEqual({
-      x: 0.15,
-      y: nearKeys(0.05, 0.95),
+    expect(getFingertip(frameWith(left))).toEqual({ ok: true, point: { x: 0.15, y: 0.4 } });
+  });
+
+  it("両手が映っていたら multipleHands(どちらの人差し指か決められない)", () => {
+    const left = hand([{ x: 0.1, y: 0.5 }, { x: 0.15, y: 0.4 }], "L");
+    const right = hand([{ x: 0.6, y: 0.5 }, { x: 0.65, y: 0.4 }], "R");
+    expect(getFingertip(frameWith(left, right))).toEqual({
+      ok: false,
+      reason: "multipleHands",
     });
+  });
+
+  it("同じ手が二重検出された場合も multipleHands(MediaPipe の誤検出)", () => {
+    const a = hand([{ x: 0.1, y: 0.5 }, { x: 0.15, y: 0.4 }], "R");
+    const b = hand([{ x: 0.6, y: 0.5 }, { x: 0.65, y: 0.4 }], "R");
+    expect(getFingertip(frameWith(a, b))).toEqual({ ok: false, reason: "multipleHands" });
   });
 });
 

@@ -186,7 +186,6 @@ export type FingerEstimateResult =
       /** 1 位と 2 位の距離差(平均半音間隔比)。大きいほど信頼できる */
       marginSemitones: number;
       /** 拮抗のため y 座標による第 2 判定を使ったか */
-      usedYTieBreak: boolean;
     }
   | {
       status: "undetermined";
@@ -194,7 +193,7 @@ export type FingerEstimateResult =
        * 判定不能の理由:
        * - handNotDetected: 対象の手が検出されていない(フレーム無しも含む)
        * - tooFar: どの指も鍵盤に十分近くない(最小距離 > 閾値)
-       * - ambiguous: 1 位と 2 位が拮抗し、y 座標でも判別できない
+       * - ambiguous: 1 位と 2 位が拮抗し、どちらか決められない
        */
       reason: "handNotDetected" | "tooFar" | "ambiguous";
     };

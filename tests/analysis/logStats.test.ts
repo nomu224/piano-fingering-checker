@@ -45,7 +45,6 @@ const estimated = (finger: FingerNumber) =>
     finger,
     distanceSemitones: 0.1,
     marginSemitones: 0.5,
-    usedYTieBreak: false,
   }) as const;
 
 // ---- 1 打鍵ぶんのログを作るショートカット ----

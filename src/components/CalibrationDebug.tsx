@@ -26,7 +26,8 @@ import { noteName, VirtualMidiKeyboard } from "../midi/virtualKeyboard";
 import {
   buildCalibration,
   deviationSemitones,
-  findLowestFingertip,
+  getFingertip,
+  type FingertipFailure,
   type ReferencePoint,
 } from "../vision/calibration";
 import {
@@ -112,6 +113,17 @@ function wizardReducer(state: WizardState, action: WizardAction): WizardState {
   }
 }
 
+/**
+ * 人差し指を読めなかったときの案内文(F-03 手順 2)。
+ * frame 自体が無い場合も「手が見えていない」と同じ扱いにする
+ */
+function fingertipFailureMessage(reason: FingertipFailure | undefined): string {
+  if (reason === "multipleHands") {
+    return "両手が映っています。どちらの人差し指か決められないので、片手だけ映してください";
+  }
+  return "手が見えていません。鍵盤を押す手をカメラに映してください";
+}
+
 /** Note On 1 回ぶんのウィザード処理(ステップごと) */
 function handleNoteOn(
   state: WizardState,
@@ -124,10 +136,11 @@ function handleNoteOn(
 
     // 手順 2: 低い方の基準鍵盤
     case "low": {
-      const tip = frame ? findLowestFingertip(frame) : null;
-      if (!tip) {
-        return { ...state, message: "手が見えていません。鍵盤を押す手をカメラに映してください" };
+      const got = frame ? getFingertip(frame) : null;
+      if (!got || !got.ok) {
+        return { ...state, message: fingertipFailureMessage(got?.reason) };
       }
+      const tip = got.point;
       return {
         ...state,
         lowRef: { midi, x: tip.x },
@@ -140,10 +153,11 @@ function handleNoteOn(
 
     // 手順 3: 高い方の基準鍵盤
     case "high": {
-      const tip = frame ? findLowestFingertip(frame) : null;
-      if (!tip) {
-        return { ...state, message: "手が見えていません。鍵盤を押す手をカメラに映してください" };
+      const got = frame ? getFingertip(frame) : null;
+      if (!got || !got.ok) {
+        return { ...state, message: fingertipFailureMessage(got?.reason) };
       }
+      const tip = got.point;
       const lowRef = state.lowRef!;
       if (midi === lowRef.midi) {
         return { ...state, message: "同じ鍵盤です。別の鍵盤を押してください" };
@@ -163,15 +177,17 @@ function handleNoteOn(
 
     // 手順 5: 確認(ズレの表示)
     case "verify": {
-      const tip = frame ? findLowestFingertip(frame) : null;
-      // 手未検出の打鍵は「手未検出」として記録し、再キャリブレーション判定には含めない
+      const got = frame ? getFingertip(frame) : null;
+      const tip = got && got.ok ? got.point : null;
+      // 人差し指を読めなかった打鍵は「判定不能」として記録し、再キャリブレーション判定には含めない
       const deviation = tip
         ? deviationSemitones(state.calibration!, midi, tip.x)
         : null;
       return {
         ...state,
         checks: [{ midi, deviation }, ...state.checks].slice(0, 10),
-        message: "",
+        // 読めなかったときは理由を出す(両手が映っていたのを「手未検出」と誤って伝えないため)
+        message: tip ? "" : fingertipFailureMessage(got && !got.ok ? got.reason : undefined),
         // 見える化: 押した音の推定位置と、ズレ計算に使った指先をプレビューに描く
         lastMark: {
           kx: noteToX(state.calibration!, midi),
@@ -216,8 +232,7 @@ function estimationText(entry: EstimationLogEntry): { text: string; color: strin
     return {
       text:
         `${name}(${handLabel}) → 指 ${r.finger} ` +
-        `[距離 ${r.distanceSemitones.toFixed(2)} 半音 / 差 ${r.marginSemitones.toFixed(2)}` +
-        `${r.usedYTieBreak ? " / y座標で判定" : ""}]`,
+        `[距離 ${r.distanceSemitones.toFixed(2)} 半音 / 差 ${r.marginSemitones.toFixed(2)}]`,
       color: "#4caf50",
     };
   }
@@ -324,11 +339,11 @@ export function CalibrationDebug({ onCalibrated, midi }: Props) {
   /** ステップごとのガイド文(F-03 のウィザード形式) */
   const stepGuide: Record<WizardStep, string> = {
     setup:
-      "手順1: 鍵盤全体がカメラに映るようにセッティングしてください(鍵盤が画面の下側になる向きで)。準備ができたら開始を押してください。",
-    low: "手順2: 低い方の基準鍵盤を 1 つ押してください(どの鍵盤でも構いません。手順3の鍵盤と 1 オクターブ以上離してください)。押す指だけを伸ばし、他の指は軽く浮かせると確実です。",
-    high: "手順3: 高い方の基準鍵盤を 1 つ押してください。押す指だけを伸ばし、他の指は軽く浮かせてください。緑の丸が「記録された指先」です。押した指と違う場所に付いたらやり直してください。",
+      "手順1: 鍵盤全体がカメラに映るようにセッティングしてください。準備ができたら開始を押してください。",
+    low: "手順2: 人差し指で、低い方の基準鍵盤を 1 つ押してください(どの鍵盤でも構いません。手順3の鍵盤と 1 オクターブ以上離してください)。もう片方の手は映さないでください。",
+    high: "手順3: 人差し指で、高い方の基準鍵盤を 1 つ押してください。手を大きく動かすと画角から切れるので、反対の手の人差し指で押しても構いません。緑の丸が「記録された人差し指」です。押した鍵盤からずれていたらやり直してください。",
     verify:
-      "手順5: 確認です。映像に各鍵盤の推定位置(白線)が表示されます。白線の位置に指を置いて対応する音を押し、ズレが小さいことを確認してください。黄線=押した音の位置、緑丸=検出された指先です。問題なければ「キャリブレーション完了」を押してください。",
+      "手順5: 確認です。映像に各鍵盤の推定位置(白線)が表示されます。白線の位置に人差し指を置いて対応する音を押し、ズレが小さいことを確認してください。黄線=押した音の位置、緑丸=検出された指先です。問題なければ「キャリブレーション完了」を押してください。",
     done: "キャリブレーション完了。白線の鍵盤位置に指を置いて対応する音を押すと、押した指の推定結果が表示されます。",
   };
 
@@ -457,7 +472,7 @@ export function CalibrationDebug({ onCalibrated, midi }: Props) {
               >
                 {noteName(c.midi)}:{" "}
                 {c.deviation === null
-                  ? "手未検出(ズレを計算できません)"
+                  ? "人差し指を読めませんでした(ズレを計算できません)"
                   : `ズレ ${c.deviation.toFixed(2)} 半音`}
               </li>
             ))}

@@ -1,6 +1,5 @@
 // 指特定ロジック(仕様書 7.2)のユニットテスト
 import { describe, expect, it } from "vitest";
-import { MIRROR_VIEW } from "../../src/core/constants";
 import {
   absSemitoneWidth,
   estimateFinger,
@@ -118,7 +117,7 @@ describe("estimateFinger: 最近傍の指の推定", () => {
     const frame = frameWith(hand(tips));
 
     const r1 = estimateFinger(frame, "R", 60, CALIB);
-    expect(r1).toMatchObject({ status: "estimated", finger: 1, usedYTieBreak: false });
+    expect(r1).toMatchObject({ status: "estimated", finger: 1 });
 
     // 指番号対応の確認は指先がぴったり一致するケースで行う
     // ※ ファ♯4(66)はオクターブの厳密な中点なので、補間方式の変更前後で x=0.4 のまま変わらない
@@ -174,42 +173,16 @@ describe("estimateFinger: 判定不能(tooFar)", () => {
   });
 });
 
-describe("estimateFinger: 拮抗時の y 座標判定", () => {
-  // 鍵盤側が画像の上下どちらかは映像の取り方で決まる(仕様書 7.2)。
-  // 鏡を使う構成(MIRROR_VIEW)では上下が反転するため、期待値も反転する。
-  /** 鍵盤に近い側の y(押している指先の y) */
-  const nearKeysY = MIRROR_VIEW ? 0.5 : 0.8;
-  /** 鍵盤から遠い側の y(手首側の指先の y) */
-  const farKeysY = MIRROR_VIEW ? 0.8 : 0.5;
+describe("estimateFinger: 拮抗したら判定不能", () => {
+  // 1 位と 2 位が 0.25 半音未満しか違わないときは、推測せず判定不能にする(仕様書 7.2)。
+  // 以前は y 座標でどちらかを選んでいたが、鍵盤をほぼ真上から見る配置では
+  // y が「押しているか」ではなく「鍵盤のどこまで奥に指を置いたか」しか表さず、
+  // 指の長さの差で押していない指を選んでしまうため廃止した。
 
-  it("1位と2位の差が 0.25 半音未満なら、鍵盤に近い側の指を採用", () => {
+  it("1位と2位の差が 0.25 半音未満なら判定不能", () => {
     const tips = [
-      { x: 0.11, y: nearKeysY }, // 親指: 0.2 半音、鍵盤側(押している)
-      { x: 0.12, y: farKeysY }, // 人差し指: 0.4 半音、手前側
-      { x: 0.5 },
-      { x: 0.6 },
-      { x: 0.7 },
-    ];
-    const r = estimateFinger(frameWith(hand(tips)), "R", 60, CALIB);
-    expect(r).toMatchObject({ status: "estimated", finger: 1, usedYTieBreak: true });
-  });
-
-  it("距離 2 位でも、鍵盤に近い側ならそちらを採用する", () => {
-    const tips = [
-      { x: 0.11, y: farKeysY }, // 親指: 距離 1 位だが手前側
-      { x: 0.12, y: nearKeysY }, // 人差し指: 距離 2 位だが鍵盤側(押している)
-      { x: 0.5 },
-      { x: 0.6 },
-      { x: 0.7 },
-    ];
-    const r = estimateFinger(frameWith(hand(tips)), "R", 60, CALIB);
-    expect(r).toMatchObject({ status: "estimated", finger: 2, usedYTieBreak: true });
-  });
-
-  it("y 座標差も僅差(画像高さの 2% 未満)なら判定不能", () => {
-    const tips = [
-      { x: 0.11, y: 0.5 },
-      { x: 0.12, y: 0.51 }, // y 差 0.01 < 0.02
+      { x: 0.11 }, // 親指: 0.2 半音
+      { x: 0.12 }, // 人差し指: 0.4 半音 → 差 0.2 < 0.25
       { x: 0.5 },
       { x: 0.6 },
       { x: 0.7 },
@@ -218,5 +191,38 @@ describe("estimateFinger: 拮抗時の y 座標判定", () => {
       status: "undetermined",
       reason: "ambiguous",
     });
+  });
+
+  it("**y を極端に振っても結果は変わらない**(y を見ていないことの回帰テスト)", () => {
+    // 以前の実装なら y の大小で親指か人差し指のどちらかを「採用」していたケース。
+    // y 判定が復活したらこのテストが落ちる
+    const base = [{ x: 0.11 }, { x: 0.12 }, { x: 0.5 }, { x: 0.6 }, { x: 0.7 }];
+    for (const [y1, y2] of [
+      [0.1, 0.9],
+      [0.9, 0.1],
+      [0.5, 0.5],
+    ]) {
+      const tips = base.map((t, i) => (i === 0 ? { ...t, y: y1 } : i === 1 ? { ...t, y: y2 } : t));
+      expect(estimateFinger(frameWith(hand(tips)), "R", 60, CALIB)).toEqual({
+        status: "undetermined",
+        reason: "ambiguous",
+      });
+    }
+  });
+
+  it("閾値 0.25 半音の両側で挙動が変わる(境界値)", () => {
+    // CALIB は 1 半音 = 0.05。親指を ド4(x=0.1)にぴったり置き、人差し指をずらして差を作る。
+    // ※「ちょうど 0.25」は浮動小数で正確に表せないため、両側で確かめる
+    const at = (dx: number) =>
+      estimateFinger(
+        frameWith(hand([{ x: 0.1 }, { x: 0.1 + dx }, { x: 0.5 }, { x: 0.6 }, { x: 0.7 }])),
+        "R",
+        60,
+        CALIB,
+      );
+    // 差 0.24 半音 → 拮抗
+    expect(at(0.012)).toMatchObject({ status: "undetermined", reason: "ambiguous" });
+    // 差 0.26 半音 → 親指を採用
+    expect(at(0.013)).toMatchObject({ status: "estimated", finger: 1 });
   });
 });

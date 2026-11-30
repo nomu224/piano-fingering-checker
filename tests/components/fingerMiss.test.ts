@@ -37,7 +37,6 @@ function entry(over: {
         finger: over.miss[1],
         distanceSemitones: 0.1,
         marginSemitones: 0.5,
-        usedYTieBreak: false,
       },
     };
   } else if (over.ok) {
@@ -49,7 +48,6 @@ function entry(over: {
         finger: over.ok,
         distanceSemitones: 0.1,
         marginSemitones: 0.5,
-        usedYTieBreak: false,
       },
     };
   } else if (over.undetermined) {
