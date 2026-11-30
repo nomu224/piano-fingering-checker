@@ -2,43 +2,43 @@ solid mirror
 facet normal 0.0000 -0.5000 -0.8660
 outer loop
 vertex 12.5000 11.8000 20.5000
-vertex 12.5000 28.9473 10.6000
-vertex 47.5000 28.9473 10.6000
+vertex 12.5000 34.1435 7.6000
+vertex 47.5000 34.1435 7.6000
 endloop
 endfacet
 facet normal 0.0000 -0.5000 -0.8660
 outer loop
 vertex 12.5000 11.8000 20.5000
-vertex 47.5000 28.9473 10.6000
+vertex 47.5000 34.1435 7.6000
 vertex 47.5000 11.8000 20.5000
 endloop
 endfacet
 facet normal 0.0000 -0.8660 0.5000
 outer loop
-vertex 12.5000 28.9473 10.6000
-vertex 12.5000 28.3623 9.5868
-vertex 47.5000 28.3623 9.5868
+vertex 12.5000 34.1435 7.6000
+vertex 12.5000 33.5585 6.5868
+vertex 47.5000 33.5585 6.5868
 endloop
 endfacet
 facet normal 0.0000 -0.8660 0.5000
 outer loop
-vertex 12.5000 28.9473 10.6000
-vertex 47.5000 28.3623 9.5868
-vertex 47.5000 28.9473 10.6000
+vertex 12.5000 34.1435 7.6000
+vertex 47.5000 33.5585 6.5868
+vertex 47.5000 34.1435 7.6000
 endloop
 endfacet
 facet normal 0.0000 0.5000 0.8660
 outer loop
-vertex 12.5000 28.3623 9.5868
+vertex 12.5000 33.5585 6.5868
 vertex 12.5000 11.2150 19.4868
 vertex 47.5000 11.2150 19.4868
 endloop
 endfacet
 facet normal 0.0000 0.5000 0.8660
 outer loop
-vertex 12.5000 28.3623 9.5868
+vertex 12.5000 33.5585 6.5868
 vertex 47.5000 11.2150 19.4868
-vertex 47.5000 28.3623 9.5868
+vertex 47.5000 33.5585 6.5868
 endloop
 endfacet
 facet normal 0.0000 0.8660 -0.5000
@@ -58,28 +58,28 @@ endfacet
 facet normal 1.0000 0.0000 0.0000
 outer loop
 vertex 12.5000 11.8000 20.5000
-vertex 12.5000 28.3623 9.5868
-vertex 12.5000 28.9473 10.6000
+vertex 12.5000 33.5585 6.5868
+vertex 12.5000 34.1435 7.6000
 endloop
 endfacet
 facet normal -1.0000 0.0000 0.0000
 outer loop
 vertex 47.5000 11.8000 20.5000
-vertex 47.5000 28.9473 10.6000
-vertex 47.5000 28.3623 9.5868
+vertex 47.5000 34.1435 7.6000
+vertex 47.5000 33.5585 6.5868
 endloop
 endfacet
 facet normal 1.0000 0.0000 0.0000
 outer loop
 vertex 12.5000 11.8000 20.5000
 vertex 12.5000 11.2150 19.4868
-vertex 12.5000 28.3623 9.5868
+vertex 12.5000 33.5585 6.5868
 endloop
 endfacet
 facet normal -1.0000 0.0000 0.0000
 outer loop
 vertex 47.5000 11.8000 20.5000
-vertex 47.5000 28.3623 9.5868
+vertex 47.5000 33.5585 6.5868
 vertex 47.5000 11.2150 19.4868
 endloop
 endfacet

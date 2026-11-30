@@ -11,7 +11,7 @@ import { writeFileSync } from "node:fs";
 // ===== 調整する数値(mm)=====
 const P = {
   mirrorW: 35,      // 鏡の横幅
-  mirrorH: 19,      // 鏡の縦(差し込む方向)
+  mirrorH: 25,      // 鏡の縦(差し込む方向)。鏡を縦 2.5cm のものに替えたので 19 → 25
   mirrorT: 1.17,    // 鏡の厚み
   fit: 0.8,         // くぼみの左右・長さ方向の逃げ(印刷は小さめに出るため)
   fitDepth: 0.5,    // くぼみの深さの逃げ

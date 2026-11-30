@@ -47,8 +47,10 @@ const ray = (a) => [Math.cos(deg(a)), Math.sin(deg(a))];
 console.log("=== 1. 鏡とくぼみの寸法 ===");
 const pocketLen = Math.hypot(bot[0] - top[0], bot[1] - top[1]);
 console.log(`鏡 ${P.mirrorW} x ${P.mirrorH} x ${P.mirrorT} mm`);
-console.log(`くぼみ 幅 ${(W - 2 * P.wall).toFixed(1)} / 長さ ${pocketLen.toFixed(1)} / 深さ ${pocket.toFixed(2)} mm`);
-console.log(`逃げ 幅 +${(W - 2 * P.wall - P.mirrorW).toFixed(1)} / 長さ +${(pocketLen - P.mirrorH).toFixed(1)} / 深さ +${(pocket - P.mirrorT).toFixed(2)} mm`);
+// くぼみの内側の幅は、左右の「耳」と側壁の両方を引いた値
+const pocketW = W - 2 * P.earW - 2 * P.wall;
+console.log(`くぼみ 幅 ${pocketW.toFixed(1)} / 長さ ${pocketLen.toFixed(1)} / 深さ ${pocket.toFixed(2)} mm`);
+console.log(`逃げ 幅 +${(pocketW - P.mirrorW).toFixed(1)} / 長さ +${(pocketLen - P.mirrorH).toFixed(1)} / 深さ +${(pocket - P.mirrorT).toFixed(2)} mm`);
 
 console.log("\n=== 2. カメラの視野が鏡に届くか(±25度で確認)===");
 let blocked = 0, ok = 0;
