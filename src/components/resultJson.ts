@@ -82,12 +82,17 @@ export function buildResultJson(input: ResultJsonInput): ResultJson {
  *     rec_practice-log_P01_cuckoo_2026-11-23_14-05.json(記録のみ・参加者 ID あり)
  */
 export function buildResultFileName(input: ResultJsonInput): string {
-  // ISO 文字列から「日付_時刻」を作る(コロンはファイル名に使えない)
-  const stamp = input.now
-    .toISOString()
-    .slice(0, 16)
-    .replaceAll(":", "-")
-    .replace("T", "_");
+  // 「日付_時刻」を作る(コロンはファイル名に使えないのでハイフン)。
+  //
+  // 【秒まで入れる理由】分までだと、続けて 2 回保存したときに同じファイル名になり、
+  // ブラウザが上書きを尋ねてくる。評価実験では 1 人が 10 回続けて保存するため必須。
+  // 【現地時刻を使う理由】toISOString() は UTC なので、日本時間と 9 時間ずれて
+  // どのファイルがいつの演奏か分からなくなる。
+  const pad2 = (n: number) => String(n).padStart(2, "0");
+  const d = input.now;
+  const stamp =
+    `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` +
+    `_${pad2(d.getHours())}-${pad2(d.getMinutes())}-${pad2(d.getSeconds())}`;
   const id = sanitizeParticipantId(input.participantId);
   const parts = [
     // 記録のみのデータは一目で分かるように先頭に付ける(取り違え防止)

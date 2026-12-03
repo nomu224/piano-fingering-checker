@@ -61,7 +61,8 @@ function input(over: Partial<ResultJsonInput> = {}): ResultJsonInput {
     recordOnly: false,
     participantId: "",
     // 2026-11-23 14:05 UTC に固定(日時がテストのたびに変わらないようにする)
-    now: new Date("2026-11-23T14:05:30.000Z"),
+    // ローカル時刻の成分で作る(ファイル名は現地時刻なので、TZ に依存させない)
+    now: new Date(2026, 10, 23, 14, 5, 30),
     ...over,
   };
 }
@@ -99,24 +100,26 @@ describe("buildResultJson", () => {
     expect(json.songTitle).toBe("かっこう");
     expect(json.finished).toBe(false);
     expect(json.settings).toEqual(DEFAULT_SETTINGS);
-    expect(json.exportedAt).toBe("2026-11-23T14:05:30.000Z");
+    // exportedAt は UTC の ISO 文字列。now をローカル時刻で作っているので、
+    // 固定文字列と比べるとタイムゾーンで落ちる。同じ Date から作った値と比べる
+    expect(json.exportedAt).toBe(new Date(2026, 10, 23, 14, 5, 30).toISOString());
   });
 });
 
 describe("buildResultFileName", () => {
   it("通常モードは従来どおりのファイル名(曲 ID と日時)", () => {
-    expect(buildResultFileName(input())).toBe("practice-log_cuckoo_2026-11-23_14-05.json");
+    expect(buildResultFileName(input())).toBe("practice-log_cuckoo_2026-11-23_14-05-30.json");
   });
 
   it("記録のみモードは rec_ で始まる(取り違え防止)", () => {
     expect(buildResultFileName(input({ recordOnly: true }))).toBe(
-      "rec_practice-log_cuckoo_2026-11-23_14-05.json",
+      "rec_practice-log_cuckoo_2026-11-23_14-05-30.json",
     );
   });
 
   it("参加者 ID がファイル名に入る", () => {
     expect(buildResultFileName(input({ recordOnly: true, participantId: "P01" }))).toBe(
-      "rec_practice-log_P01_cuckoo_2026-11-23_14-05.json",
+      "rec_practice-log_P01_cuckoo_2026-11-23_14-05-30.json",
     );
   });
 
@@ -134,8 +137,17 @@ describe("buildResultFileName", () => {
   });
 
   it("日時は引数の now から作る(テストで固定できる)", () => {
-    const name = buildResultFileName(input({ now: new Date("2025-01-02T03:04:05.000Z") }));
-    expect(name).toBe("practice-log_cuckoo_2025-01-02_03-04.json");
+    const name = buildResultFileName(input({ now: new Date(2025, 0, 2, 3, 4, 5) }));
+    expect(name).toBe("practice-log_cuckoo_2025-01-02_03-04-05.json");
+  });
+
+  it("**同じ分に続けて保存しても名前が重ならない**(秒まで入れる)", () => {
+    // 分までだと上書きを尋ねられ、実験で 10 回続けて保存できない
+    const a = buildResultFileName(input({ now: new Date(2026, 10, 23, 14, 5, 10) }));
+    const b = buildResultFileName(input({ now: new Date(2026, 10, 23, 14, 5, 41) }));
+    expect(a).not.toBe(b);
+    expect(a).toContain("14-05-10");
+    expect(b).toContain("14-05-41");
   });
 });
 
