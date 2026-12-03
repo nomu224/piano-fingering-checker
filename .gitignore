@@ -9,7 +9,13 @@ dist/
 .DS_Store
 
 # 練習結果のダウンロード JSON(実験データ。リポジトリには含めない)
+# ※ 記録のみモードのファイルは rec_ で始まるので別に書く必要がある
 practice-log_*.json
+rec_practice-log_*.json
+
+# 評価実験で集めた判定ログと集計結果(参加者のデータ。絶対に公開しない)
+experiment-logs/
+results.csv
 
 # 開発環境ローカル設定(絶対パスを含むため共有しない)
 .claude/launch.json
