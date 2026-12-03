@@ -417,7 +417,7 @@
       "notes": [
         {
           "midi": 72,
-          "finger": null,
+          "finger": 1,
           "hand": "R"
         },
         {

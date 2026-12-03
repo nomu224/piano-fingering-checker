@@ -831,6 +831,11 @@
         <dot default-x="30.5" default-y="-15"/>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering>1</fingering>
+            </technical>
+          </notations>
         </note>
       <backup>
         <duration>3</duration>
