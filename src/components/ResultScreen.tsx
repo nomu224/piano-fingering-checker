@@ -153,27 +153,32 @@ export function ResultScreen({
         </h2>
         <p style={{ margin: "0 0 12px", fontSize: 14, color: "#aaa" }}>曲: {song.title}</p>
 
-        {/* 記録のみモード(F-13): 結果は出さず、保存のための入力と案内だけ出す */}
+        {/* 記録のみモード(F-13)の案内。結果は出さない */}
         {recordOnly && (
-          <div style={{ marginBottom: 16 }}>
-            <p style={{ margin: "0 0 10px", fontSize: 14, color: "#ffd54f" }}>
-              このモードでは結果を画面に出しません。下のボタンで記録を保存してください。
-            </p>
-            <label style={{ fontSize: 14 }}>
-              参加者 ID:{" "}
-              <input
-                type="text"
-                value={participantId}
-                onChange={(e) => onChangeParticipantId?.(e.target.value)}
-                placeholder="P01"
-                style={{ fontSize: 14, padding: 4, width: 120 }}
-              />
-            </label>
-            <p style={{ margin: "4px 0 0", fontSize: 12, color: "#999" }}>
-              氏名ではなく記号(P01 など)を入れてください。ファイル名と記録の中に入ります
-            </p>
-          </div>
+          <p style={{ margin: "0 0 10px", fontSize: 14, color: "#ffd54f" }}>
+            このモードでは結果を画面に出しません。下のボタンで記録を保存してください。
+          </p>
         )}
+
+        {/* 参加者 ID。**両方のモードで出す**(F-06 / F-13)。
+            評価実験の「アプリあり」条件では練習 3 回を練習タブで取るため、
+            記録のみモードだけに置くと、その 3 回が ID 無しで保存されて誰の記録か分からなくなる */}
+        <div style={{ marginBottom: 16 }}>
+          <label style={{ fontSize: 14 }}>
+            参加者 ID:{" "}
+            <input
+              type="text"
+              value={participantId}
+              onChange={(e) => onChangeParticipantId?.(e.target.value)}
+              placeholder="P01"
+              style={{ fontSize: 14, padding: 4, width: 120 }}
+            />
+          </label>
+          <p style={{ margin: "4px 0 0", fontSize: 12, color: "#999" }}>
+            氏名ではなく記号(P01 など)を入れてください。ファイル名と記録の中に入ります。
+            実験でないときは空のままで構いません
+          </p>
+        </div>
 
         {/* 集計(F-06)。記録のみモードでは出さない(F-13) */}
         {!recordOnly && (
