@@ -115,8 +115,7 @@ input {
 }
 
 /* ---- ミスした指の図(FingerMissView / 仕様書 F-12)----
-   既定(縦持ち・狭い画面)は通常の流れで、カメラ映像の下に出す。
-   横持ちだけカメラに重ねる(下のメディアクエリ)。画面の高さを増やさないため */
+   カメラ映像の下、練習情報の列に置く(重ねてはいない) */
 .practice-cam {
   position: relative;
 }
@@ -132,9 +131,25 @@ input {
   margin: 4px 0;
 }
 
+/* SVG には width / height を書かず viewBox だけにしてある(FingerMissView.tsx)ので、
+   大きさはここで決める。既定(縦持ち・狭い画面)は今までと同じ 192px。
+   【重要】max-height や固定 height を付けてはいけない。preserveAspectRatio の既定(meet)が
+   効いて図が中央に小さく描かれ、SVG の内側に余白ができるだけで図は大きくならない */
+.finger-strip-svg {
+  width: 100%;
+  height: auto;
+  max-width: 192px;
+}
+
 .finger-strip-caption {
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* カメラ枠の最大幅。PracticeScreen.tsx のインラインから移したもの。
+   インラインは CSS より強いので、あちらに残すと大きい画面で広げられない */
+.practice-cam .cam-frame {
+  max-width: 480px;
 }
 
 /* ---- 楽譜(ScoreView / 仕様書 F-11)----
@@ -232,8 +247,6 @@ input {
     width: min(100%, calc(36dvh * 4 / 3));
   }
 
-  /* ミスした指の図は、横持ちではカメラ映像に重ねる(画面の高さを増やさないため。F-12)。
-     カメラ映像の下にあるプライバシー表記や再試行ボタンを隠さないよう、上寄せで置く */
   /* 楽譜を出しているときは楽譜が主役なので、「次に弾く音」は小さくする(9 章)。
      空いた場所にミスした指の表示(F-12)を入れる */
   .with-score .next-note {
@@ -315,5 +328,110 @@ input {
   /* 鍵盤を低くして高さを節約する(鍵数・オクターブシフトはそのまま) */
   .vk-keys {
     height: 104px;
+  }
+}
+
+/* ---- 大きい画面(タブレット横持ち・1200×700 以上)で画面を使い切る ----
+
+   【なぜ別のメディアクエリにするか】
+   上の横持ちクエリ `(min-width: 800px) and (min-height: 500px)` は 960×600 にも当たる。
+   そこで物を大きくしたり列を flex にしたりすると、
+   「960×600 でスクロールなし」(2026-10-19 に確認した条件)を壊す。
+   列を flex 列にすると中の要素の隣接マージンの相殺が止まって高さが増えるため、
+   ギリギリで収めている 960×600 ではそれだけで溢れる。
+   ここに全部書くことで、小さい画面の CSS が 1 行も変わらないことが構造的に保証される。
+
+   【scoreZoom.ts と条件を揃えること】
+   楽譜の拡大率は src/components/scoreZoom.ts が決めている。下の 1200px / 700px を変えるときは
+   あちらの LANDSCAPE_MIN_WIDTH / LANDSCAPE_MIN_HEIGHT も必ず同じ値に直すこと。
+   片方だけ直すと、レイアウトは小さい画面のままなのに楽譜だけ大きくなる。
+
+   【height: 100dvh + overflow: hidden にしないこと】
+   空白を消したくなるが、折りたたみ(<details>)を開いた中身が切られて操作できなくなり、
+   仕様書 9 章「隠すだけで、いつでも開いて使える」と F-02 を壊す。必ず min-height にする。 */
+@media (orientation: landscape) and (min-width: 1200px) and (min-height: 700px) {
+  /* 画面の高さいっぱいまで伸ばし、余った高さを下の列に配る */
+  #root {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-shell,
+  .practice-screen {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* 楽譜あり・なしのどちらでも高さを配る(「楽譜を隠す」はヘッダのワンクリックで入る) */
+  .practice-main {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* 【重要】align-items を stretch にしないと、列が内容の高さで止まり、
+     画面下にあった空白が「行の内側」に移動するだけになる */
+  .with-score .practice-main,
+  .practice-top {
+    align-items: stretch;
+  }
+
+  .practice-score,
+  .practice-cam,
+  .practice-info {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* 楽譜は「内容の高さが自分で決まる」唯一の要素。
+     #root は min-height なので、上限を外すと OSMD が描いた自然高さが素通しになり、
+     コンテナが伸びてページごと縦スクロールする(flex-shrink は効かない)。
+     上限は dvh で残したまま、拡大率(scoreZoom)で中身を大きくする */
+  .with-score .score-view {
+    /* 枠は中身の高さに合わせる(flex: 0)。伸ばすと、短い曲で白い枠だけが伸びて
+       中に大きな空白ができる。中身を大きくするのは拡大率(scoreZoom)の仕事 */
+    flex: 0 1 auto;
+    min-height: 0;
+    /* 400px は楽譜以外(ヘッダ・タブ・操作バー・折りたたみの見出し)の高さの実測値。
+       100% や dvh の割合では駄目。親が min-height なので 100% は上限にならず、
+       割合だと画面が小さいときに枠だけ縮んで足りなくなる。
+       はみ出した分は .score-view の overflow: auto で中だけスクロールし、
+       現在位置はカーソルの scrollIntoView で常に見える(ScoreView) */
+    max-height: calc(100dvh - 400px);
+  }
+
+  /* カメラを大きくする。【重要】変えるのは枠の「幅」だけ。
+     video / canvas に max-height を付けると鍵盤の白線と実際の手がずれる */
+  .with-score .practice-cam .cam-frame {
+    width: min(100%, calc(30dvh * 4 / 3));
+    max-width: none;
+  }
+
+  .practice-cam .cam-frame {
+    max-width: none;
+  }
+
+  /* ミスした指の図(F-12)を大きくする。
+     【重要】キャプションは横並びのまま(既定)にすること。縦に積むと図はもう少し
+     大きくなるが、その分だけ右の列が高くなり(実測 +148px)、画面に収まらなくなる。
+     余った幅を図に全部渡すだけで、図は 192px → 500px 以上になる */
+  .finger-strip-svg {
+    flex: 1 1 auto;
+    min-width: 0;
+    /* 高さ予算から幅を逆算する(.cam-frame と同じ書き方)。縦横比は 192:56。
+       max-height ではなく max-width で抑えること(内側に余白が出るだけで図は大きくならない) */
+    max-width: min(100%, calc(15dvh * 192 / 56));
+  }
+
+  /* キャプションは 0〜3 行 +「他 N 件」+ 凡例で行数が変わる。
+     高さを決め打ちしないと、ミスした瞬間に列の高さが跳ねて楽譜やカメラまで動く
+     (.judgment-text に min-height を置いているのと同じ理由) */
+  .finger-strip-caption {
+    flex: 0 0 auto;
+    min-height: calc(12px * 1.5 * 5);
+    font-size: 13px;
   }
 }

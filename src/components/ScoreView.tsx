@@ -20,7 +20,7 @@ interface Props {
   musicXml: string | null;
   /** いま弾くべき位置(null ならハイライトを消す) */
   position?: ScorePosition | null;
-  /** 楽譜の拡大率(小さい画面では 0.5〜0.7 程度) */
+  /** 楽譜の拡大率。1 が等倍(OSMD の既定)。大きい画面では 1 より大きくする */
   zoom?: number;
 }
 
@@ -40,7 +40,7 @@ const COLORING_OPTIONS = {
 /** 読み込み・描画の状態 */
 type ScoreState = "idle" | "loading" | "ready" | "error";
 
-export function ScoreView({ musicXml, position = null, zoom = 0.6 }: Props) {
+export function ScoreView({ musicXml, position = null, zoom = 1 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const osmdRef = useRef<Osmd | null>(null);
   // いま色を付けている音符(次の移動で元の色に戻すため覚えておく)
@@ -78,10 +78,13 @@ export function ScoreView({ musicXml, position = null, zoom = 0.6 }: Props) {
           drawFingerings: true, // 運指番号を表示する(このアプリの主題)
           backend: "svg",
         });
-        osmd.zoom = zoom;
-
         await osmd.load(musicXml);
         if (cancelled) return;
+
+        // 【重要】拡大率は load の**後**に入れる。
+        // OSMD の load() は内部で reset() を呼び、そこで zoom が 1 に戻される。
+        // load の前に入れると、どんな値を渡しても必ず 1 倍で描かれる(実測で判明)。
+        osmd.zoom = zoom;
         osmd.render();
         if (cancelled) return;
 

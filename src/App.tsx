@@ -67,7 +67,8 @@ export default function App() {
   const tabClass = (active: boolean) => (active ? "app-tab is-active" : "app-tab");
 
   return (
-    <div>
+    // app-shell: 横持ちの大きい画面で、画面の高さを使い切るための足場(index.css の新クエリ)
+    <div className="app-shell">
       {/* 音がまだ有効になっていないときの案内(F-08。実鍵盤だけでは解除されないため) */}
       {!audioReady && (
         <div className="audio-notice">

@@ -118,7 +118,16 @@ export function FingerMissView({ handMisses }: Props) {
 
   return (
     <div className="finger-strip">
-      <svg width={SVG_W} height={SVG_H} viewBox={`0 0 ${SVG_W} ${SVG_H}`} role="img" aria-label="指の表示">
+      {/* width / height は書かない。viewBox だけにして、箱の幅に合わせて拡大させる(index.css)。
+          【重要】CSS で max-height や固定 height を付けてはいけない。
+          preserveAspectRatio の既定(meet)が効いて図が中央に小さく描かれ、
+          SVG の内側に余白ができるだけで図は大きくならない。高さは max-width で制御する */}
+      <svg
+        className="finger-strip-svg"
+        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+        role="img"
+        aria-label="指の表示"
+      >
         <HandFingers hand="L" x0={0} misses={find("L")} />
         <HandFingers hand="R" x0={HAND_W + HANDS_GAP} misses={find("R")} />
       </svg>

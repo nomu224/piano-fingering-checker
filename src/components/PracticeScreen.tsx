@@ -50,6 +50,7 @@ import { isRealKeyboardConnected, midiStatusText } from "./useMidiDevices";
 import { ResultScreen } from "./ResultScreen";
 import { toScorePosition } from "./scoreCursor";
 import { ScoreView } from "./ScoreView";
+import { scoreZoom } from "./scoreZoom";
 import { resolveSelectedSong } from "./songSelection";
 import { SongImport } from "./SongImport";
 import { SettingsModal } from "./SettingsModal";
@@ -220,12 +221,11 @@ function PracticeWithCamera({
       )}
       {/* 枠の大きさは .cam-frame(index.css)で決める。
           video / canvas に直接 max-height を付けると、オーバーレイが映像とずれる */}
+      {/* 枠の最大幅は index.css の .practice-cam .cam-frame で決める。
+          ここにインラインで書くと CSS より強く、大きい画面で広げられなくなる */}
       <div
         className="cam-frame"
-        style={{
-          maxWidth: 480,
-          transform: mirror ? "scaleX(-1)" : "none",
-        }}
+        style={{ transform: mirror ? "scaleX(-1)" : "none" }}
       >
         <video
           ref={videoRef}
@@ -340,6 +340,29 @@ function PracticeCore({
   const [settingsOpen, setSettingsOpen] = useState(false);
   // 楽譜の表示(F-11)。判定には関係しない表示の設定なので、PracticeSettings には入れない
   const [showScore, setShowScore] = useState(true);
+
+  // 楽譜の拡大率を画面の大きさから決める(F-11)。
+  // 【重要】scoreZoom は段階値を返すので、ここでサイズが数 px 変わっても拡大率は変わらない。
+  // 拡大率が変わると ScoreView が楽譜を読み直す(innerHTML="" → load → render)ため、
+  // resize はデバウンスし、拡大率が実際に変わったときだけ再描画されるようにしている
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window === "undefined" ? 0 : window.innerWidth,
+    h: typeof window === "undefined" ? 0 : window.innerHeight,
+  }));
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onResize = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(() => {
+        setViewport({ w: window.innerWidth, h: window.innerHeight });
+      }, 200);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      if (timer !== undefined) clearTimeout(timer);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
   // 参加者 ID(F-13)。入力欄は結果画面に描くが、state はここに持つ。
   // 結果画面は閉じると消えてしまい、2 回弾いてもらうときに打ち直しになるため。
   // 判定・ログには一切使わない(保存するファイルの名前と中身にだけ入る)
@@ -515,8 +538,9 @@ function PracticeCore({
   };
 
   return (
-    // 楽譜を出しているときは、横持ちでもスクロールが出ないようにカメラと文字を小さくする(index.css)
-    <div className={musicXml ? "with-score" : undefined}>
+    // practice-screen: 画面の高さを使い切るための足場(index.css の新クエリ)
+    // with-score: 楽譜を出しているときはカメラと文字を小さくする(index.css)
+    <div className={"practice-screen" + (musicXml ? " with-score" : "")}>
       {/* ヘッダ(1 行): 畳んでいても分かるように曲名と MIDI の状態を出す(仕様書 9 章) */}
       <div
         style={{
@@ -564,7 +588,11 @@ function PracticeCore({
       {/* 楽譜(F-11)。楽譜データが無い曲では案内だけ出して、従来の表示で練習できるようにする */}
       {showScore && musicXml && (
         <div className="practice-score">
-          <ScoreView musicXml={musicXml} position={toScorePosition(finished ? null : current)} />
+          <ScoreView
+            musicXml={musicXml}
+            position={toScorePosition(finished ? null : current)}
+            zoom={scoreZoom(viewport.w, viewport.h)}
+          />
         </div>
       )}
 
