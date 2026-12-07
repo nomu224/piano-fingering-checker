@@ -1,0 +1,108 @@
+# 判定精度の測定に使う 3 つのパターンを作る(運指付き MusicXML)
+#
+# 卒業研究の評価で「アプリがどのくらい正しく指を判定できるか」を測るためのもの。
+# 曲ではなく、条件を分けた短い練習パターン。右手のみ・ハ長調・白鍵のみ・4分音符。
+#
+# 条件:
+#   A 単音      5指ポジション固定。手を動かさない。基本性能を測る
+#   B 和音      ドミソ(1-3-5)とレファ(2-4)。使っていない指が重なる場面
+#   C 指くぐり  1オクターブの上行下行。親指くぐりが入る。最も苦手な場面
+#
+# 実行: python tools/gen-accuracy-patterns.py   (gakufu/ に書き出す)
+import io, os
+
+NAMES = {72:("C",5),74:("D",5),76:("E",5),77:("F",5),79:("G",5),81:("A",5),83:("B",5),84:("C",6)}
+JP = {72:"ド",74:"レ",76:"ミ",77:"ファ",79:"ソ",81:"ラ",83:"シ",84:"ド6"}
+TYPE = {1:"quarter", 2:"half", 4:"whole"}
+
+# 各小節 = [(音のリスト, 指のリスト, 長さ)] 。和音は音が複数
+A = [  # 単音: ド レ ミ ファ / ソ ファ ミ レ / ド(のばす)
+    [([72],[1],1), ([74],[2],1), ([76],[3],1), ([77],[4],1)],
+    [([79],[5],1), ([77],[4],1), ([76],[3],1), ([74],[2],1)],
+    [([72],[1],4)],
+]
+B = [  # 和音: ドミソ と レファ を交互に
+    [([72,76,79],[1,3,5],2), ([74,77],[2,4],2)],
+    [([72,76,79],[1,3,5],2), ([74,77],[2,4],2)],
+    [([72,76,79],[1,3,5],4)],
+]
+# ハ長調 1 オクターブの上行・下行。標準的な運指で、親指のくぐり / 指またぎが 2 回入る
+#   上行 1 2 3 1 2 3 4 5  … ファ(指1)で親指をミの下にくぐらせる
+#   下行 4 3 2 1 3 2 1    … ミ(指3)で中指を親指の上にまたがせる
+C = [
+    [([72],[1],1), ([74],[2],1), ([76],[3],1), ([77],[1],1)],   # ファで親指をくぐらせる
+    [([79],[2],1), ([81],[3],1), ([83],[4],1), ([84],[5],1)],
+    [([83],[4],1), ([81],[3],1), ([79],[2],1), ([77],[1],1)],
+    [([76],[3],1), ([74],[2],1), ([72],[1],2)],                 # ミで指をまたがせ、最後のドは2拍
+]
+
+PATTERNS = [
+    ("A-単音", "acc-a-single", A),
+    ("B-和音", "acc-b-chord", B),
+    ("C-指くぐり", "acc-c-thumbunder", C),
+]
+
+
+def check(name, bars):
+    errs = []
+    for i, bar in enumerate(bars, 1):
+        beats = sum(d for _m, _f, d in bar)
+        if beats != 4:
+            errs.append(f"{i}小節目が {beats} 拍")
+        for midis, fingers, _d in bar:
+            if len(midis) != len(fingers):
+                errs.append(f"{i}小節目: 音の数と指の数が違う")
+            for m in midis:
+                if m not in NAMES:
+                    errs.append(f"{i}小節目: 未対応の音 {m}")
+    # 隣り合う単音が同じ高さ(弾き直し)になっていないか
+    flat = [(ms, fs) for bar in bars for ms, fs, _ in bar]
+    for (m1, f1), (m2, f2) in zip(flat, flat[1:]):
+        if len(m1) == 1 and len(m2) == 1 and m1 == m2 and f1 != f2:
+            errs.append(f"{JP[m1[0]]} を違う指で弾き直している(不自然)")
+    notes = sum(len(ms) for ms, _ in flat)
+    print(f"--- {name}: 打鍵 {notes} / 小節 {len(bars)}")
+    print("   ", " ".join("+".join(JP[m] for m in ms) + f"({''.join(map(str,fs))})" for ms, fs in flat))
+    if errs:
+        print("    ★エラー:", errs)
+    return errs
+
+
+def musicxml(title, bars):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" '
+           '"http://www.musicxml.org/dtds/partwise.dtd">',
+           '<score-partwise version="3.1">',
+           f"  <work><work-title>{title}</work-title></work>",
+           '  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>',
+           '  <part id="P1">']
+    for i, bar in enumerate(bars, 1):
+        out.append(f'    <measure number="{i}">')
+        if i == 1:
+            out.append("      <attributes><divisions>1</divisions>"
+                       "<key><fifths>0</fifths></key>"
+                       "<time><beats>4</beats><beat-type>4</beat-type></time>"
+                       "<staves>1</staves>"
+                       '<clef number="1"><sign>G</sign><line>2</line></clef></attributes>')
+        for midis, fingers, dur in bar:
+            for j, (m, f) in enumerate(zip(midis, fingers)):
+                step, octv = NAMES[m]
+                chord = "<chord/>" if j > 0 else ""
+                out.append("      <note>" + chord +
+                           f"<pitch><step>{step}</step><octave>{octv}</octave></pitch>"
+                           f"<duration>{dur}</duration><voice>1</voice><type>{TYPE[dur]}</type>"
+                           "<staff>1</staff>"
+                           f"<notations><technical><fingering>{f}</fingering></technical></notations>"
+                           "</note>")
+        out.append("    </measure>")
+    out += ["  </part>", "</score-partwise>"]
+    return "\n".join(out) + "\n"
+
+
+ok = True
+for title, fname, bars in PATTERNS:
+    if check(title, bars):
+        ok = False
+    io.open(os.path.join("gakufu", fname + ".musicxml"), "w", encoding="utf-8", newline="\n").write(
+        musicxml(title, bars))
+print("検算:", "OK" if ok else "エラーあり")
