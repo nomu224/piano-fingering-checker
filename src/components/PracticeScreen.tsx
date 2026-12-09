@@ -599,6 +599,20 @@ function PracticeCore({
       {/* 横画面ではカメラ(左)と情報(右)を左右に並べる。縦画面では従来どおり縦積み */}
       <div className="practice-top">
         <div className="practice-cam">{cameraArea}</div>
+        {/* ミスした指の表示(F-12)の置き場所【大きい画面用】。
+            大きい画面ではここが「楽譜の下の帯」の真ん中になり、カメラと「次に弾く音」の間に入る。
+            楽譜から視線を真下に落とすだけで図に届くようにするため(仕様書 F-12 / 9 章)。
+            小さい画面では display: none にして、下の .finger-slot-info のほうを出す
+            (横に並べる幅が無く、ここに出すと帯のぶん高さが増えて
+             960x600 の「スクロールなし」が壊れるため)。
+            【重要】CSS の display で切り替えること。条件レンダリングにすると、
+            画面の大きさが変わるたびにマウントし直しになる */}
+        {/* 【F-13】記録のみモードでは出さない */}
+        {calibration && !recordOnly && (
+          <div className="finger-slot finger-slot-bottom">
+            <FingerMissView handMisses={fingerMisses ?? []} />
+          </div>
+        )}
         <div className="practice-info">
 
       {/* 進行位置(遠目でも分かる大きな表示) */}
@@ -668,21 +682,6 @@ function PracticeCore({
       </div>
       </div>
 
-      {/* ミスした指の表示(F-12)の置き場所【大きい画面用】。
-          楽譜・カメラの下、横幅いっぱいに置く(開発者要望。実際の手は画面の下にあるので、
-          そこに図があるほうが視線の移動が少ない)。
-          小さい画面(960x600 など)でこちらを出すと、帯のぶん高さが増えて
-          「スクロールなし」の条件が壊れるため、index.css で出し分けている。
-
-          図の中身: 左右の手の指を常に並べ、ミスした指に色を付ける。
-          和音の途中のミスが次の打鍵で消えないよう、直前の 1 打鍵ではなく
-          判定ログから「最後にミスしたイベント」を取り出している */}
-      {/* 【F-13】記録のみモードでは出さない */}
-      {calibration && !recordOnly && (
-        <div className="finger-slot finger-slot-bottom">
-          <FingerMissView handMisses={fingerMisses ?? []} />
-        </div>
-      )}
 
       {/* 操作(F-05: 一時停止 / やり直し / 小節指定開始)+ 結果・設定 */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>

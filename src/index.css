@@ -439,17 +439,6 @@ input {
     max-width: none;
   }
 
-  /* ミスした指の図(F-12)は、右の列ではなく下の帯のほうを出す。
-     【重要】小さい画面でこれをやってはいけない。960x600 で実測 591px → 645px になり、
-     「スクロールなし」(2026-10-19 に確認した条件)が壊れる */
-  .finger-slot-info {
-    display: none;
-  }
-
-  .finger-slot-bottom {
-    display: block;
-  }
-
   /* 下の帯の図。楽譜・カメラの下に横幅いっぱいで置く(PracticeScreen.tsx)。
      【重要】キャプションは横並びのまま(既定)にすること。縦に積むと図はもう少し
      大きくなるが、その分だけ帯が高くなり、楽譜とカメラを押し下げる */
@@ -474,5 +463,122 @@ input {
     flex: 0 0 auto;
     min-height: calc(12px * 1.5 * 5);
     font-size: 13px;
+  }
+}
+
+
+/* ---- 大きい画面(1600x1000 以上の横持ち)だけ: 楽譜を横幅いっぱい + 下の帯 ----
+
+   仕様書 9 章。練習中の導線は
+   「楽譜を見て弾く → 間違えるとビープが鳴る → どの指が違ったかを図で確かめる」なので、
+   楽譜から視線を**真下に落とすだけ**で図に届く配置にする。
+
+   【なぜ 1600x1000 以上に限るか】
+   帯(カメラ・指の図・次に弾く音)はカメラの大きさで高さが決まり、縮められない
+   (カメラは幅でしか大きさを決められない。枠に max-height を付けると映像だけがはみ出して
+    鍵盤の白線と実際の手がずれる。LESSONS 2026-10-19)。
+   画面が低いと帯の取り分が残って楽譜が潰れる。**1200x700 で実測したところ楽譜の枠が 54px**
+   になった。そこで、楽譜を 1 段に収めても帯が入る高さがある画面だけに限定する。
+   この 1600x1000 は src/components/scoreZoom.ts の STEPS と同じ値。
+   片方だけ変えると、拡大率とレイアウトの切り替わる境目がずれる。
+
+   【楽譜を横幅いっぱいにする理由】
+   幅を広げると 1 段に入る小節が増えて段数が減り、同じ拡大率のまま高さが半分近くになる
+   (実測: かっこう 12 小節で 710px → 408px)。浮いた高さを帯に使う */
+@media (orientation: landscape) and (min-width: 1600px) and (min-height: 1000px) {
+  /* 楽譜(上)と帯(下)を縦に積む */
+  .with-score .practice-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* 【楽譜優先】楽譜が残りの高さを全部もらい、帯は中身ぶんしか取らない。
+     1 段に収まらない曲は枠の中でスクロールする
+     (現在位置はカーソルの scrollIntoView で常に見える。ScoreView) */
+  .with-score .practice-score {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .with-score .score-view {
+    /* 白い紙のように残りを埋める。中身の高さに合わせる(flex: 0)と、
+       1 段で収まる曲のときに枠の下へ暗い空白が出る */
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  /* ---- 帯: カメラ | ミスした指の図 | 次に弾く音・判定・集計 ---- */
+  /* 【重要】.with-score 付きのセレクタも書くこと。上の 800px クエリに
+     `.with-score .practice-top { display: block }` があり、そちらのほうが詳細度が高い */
+  .practice-top,
+  .with-score .practice-top {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  /* 【重要】flex-basis を明示すること。auto のままだと中身の max-content 幅が基準になり、
+     カメラ列の中の長い 1 行(「処理速度 … カメラ映像は端末の外に送信されません」)に
+     引っぱられて 500px 以上に広がり、隣の指の図を潰す */
+  .practice-cam,
+  .with-score .practice-cam {
+    flex: 0 0 clamp(170px, 12%, 240px);
+    min-width: 0;
+  }
+
+  /* カメラの下の説明は長い 1 文なので、列が狭いと何行にも折り返して帯を押し上げる。
+     楽譜を出しているときだけ小さくする。【消さないこと】fps は「カメラが動いているか」を
+     実験者が確かめる唯一の手がかりで、プライバシー表記は参加者への説明(F-01 / F-13) */
+  .with-score .practice-cam > p {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  /* 「楽譜を隠す」ときは場所が余るので、カメラを大きくする
+     (カメラだけを見て手の位置を直したい場面。狭いままだと何も見えない) */
+  .practice-screen:not(.with-score) .practice-cam {
+    flex: 0 0 clamp(260px, 32%, 640px);
+  }
+
+  .practice-info,
+  .with-score .practice-info {
+    flex: 0 0 clamp(240px, 20%, 380px);
+    min-width: 0;
+  }
+
+  .finger-slot-bottom {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+  }
+
+  /* 右の列のほうの図は出さない(同じ図が 2 つ出てしまう) */
+  .finger-slot-info {
+    display: none;
+  }
+
+  /* カメラ。【重要】変えるのは枠の「幅」だけ。
+     枠や video / canvas に max-height を付けると、映像だけがはみ出して
+     鍵盤の白線と実際の手がずれる(LESSONS 2026-10-19) */
+  .practice-cam .cam-frame,
+  .with-score .practice-cam .cam-frame {
+    width: 100%;
+    max-width: none;
+  }
+
+  .finger-strip {
+    margin: 0;
+  }
+
+  /* 【重要】大きさは max-width で決めること(width: 100% / height: auto のまま)。
+     この形なら幅が足りないときに高さも一緒に縮むので、preserveAspectRatio の
+     余白(letterbox)は起きない。height: 100% にすると、幅が足りないときに
+     高さだけ残って図の左右に余白ができる。縦横比は 192:56 */
+  .finger-strip-svg {
+    max-width: min(100%, calc(22dvh * 192 / 56));
   }
 }
