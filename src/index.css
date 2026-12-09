@@ -346,18 +346,32 @@ input {
    あちらの LANDSCAPE_MIN_WIDTH / LANDSCAPE_MIN_HEIGHT も必ず同じ値に直すこと。
    片方だけ直すと、レイアウトは小さい画面のままなのに楽譜だけ大きくなる。
 
-   【height: 100dvh + overflow: hidden にしないこと】
-   空白を消したくなるが、折りたたみ(<details>)を開いた中身が切られて操作できなくなり、
-   仕様書 9 章「隠すだけで、いつでも開いて使える」と F-02 を壊す。必ず min-height にする。 */
+   【height: 100dvh にするが、overflow: hidden にはしないこと】
+   高さを 100dvh に「固定」しないと、子の max-height: 100% が上限として効かない
+   (親が min-height だと高さが未確定で、% の上限は無視される)。
+   そのかわり .app-shell を overflow-y: auto にして、折りたたみ(<details>)を開いた中身や
+   P1〜P3 のタブの内容が画面より高くなってもスクロールして使えるようにしてある。
+   ここを overflow: hidden にすると中身が切られて操作できなくなり、
+   仕様書 9 章「隠すだけで、いつでも開いて使える」と F-02 を壊す。 */
 @media (orientation: landscape) and (min-width: 1200px) and (min-height: 700px) {
-  /* 画面の高さいっぱいまで伸ばし、余った高さを下の列に配る */
+  /* 画面の高さちょうどにして、余った高さを下の列に配る。
+     min-height ではなく height にするのが肝(上のコメント参照) */
   #root {
-    min-height: 100dvh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
   }
 
-  .app-shell,
+  /* はみ出した分はここでスクロールさせる。
+     切り捨てると折りたたみの中身や P1〜P3 のタブが操作できなくなる */
+  .app-shell {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
   .practice-screen {
     flex: 1 1 auto;
     display: flex;
@@ -365,10 +379,12 @@ input {
     min-height: 0;
   }
 
-  /* 楽譜あり・なしのどちらでも高さを配る(「楽譜を隠す」はヘッダのワンクリックで入る) */
+  /* 楽譜あり・なしのどちらでも高さを配る(「楽譜を隠す」はヘッダのワンクリックで入る)。
+     min-height の 320px は下限。折りたたみを全部開いたときに、
+     楽譜とカメラが潰れて見えなくなるのを防ぐ(潰れるかわりにスクロールさせる) */
   .practice-main {
     flex: 1 1 auto;
-    min-height: 0;
+    min-height: 320px;
   }
 
   /* 【重要】align-items を stretch にしないと、列が内容の高さで止まり、
@@ -387,26 +403,25 @@ input {
   }
 
   /* 楽譜は「内容の高さが自分で決まる」唯一の要素。
-     #root は min-height なので、上限を外すと OSMD が描いた自然高さが素通しになり、
-     コンテナが伸びてページごと縦スクロールする(flex-shrink は効かない)。
-     上限は dvh で残したまま、拡大率(scoreZoom)で中身を大きくする */
+     上限を外すと OSMD が描いた自然高さが素通しになり、コンテナが伸びてしまう */
   .with-score .score-view {
     /* 枠は中身の高さに合わせる(flex: 0)。伸ばすと、短い曲で白い枠だけが伸びて
        中に大きな空白ができる。中身を大きくするのは拡大率(scoreZoom)の仕事 */
     flex: 0 1 auto;
     min-height: 0;
-    /* 400px は楽譜以外(ヘッダ・タブ・操作バー・折りたたみの見出し)の高さの実測値。
-       100% や dvh の割合では駄目。親が min-height なので 100% は上限にならず、
-       割合だと画面が小さいときに枠だけ縮んで足りなくなる。
+    /* 上限は「列に残っている高さ」そのもの。dvh からの引き算(例 100dvh - 400px)にすると、
+       端末ごとに違うヘッダ・操作バーの高さを決め打ちすることになり、
+       実機(Android のステータスバー・ナビバーぶん低い)で枠だけ小さく残って
+       下に大きな空白ができる。#root を height: 100dvh にしてあるので 100% が効く。
        はみ出した分は .score-view の overflow: auto で中だけスクロールし、
        現在位置はカーソルの scrollIntoView で常に見える(ScoreView) */
-    max-height: calc(100dvh - 400px);
+    max-height: 100%;
   }
 
   /* カメラを大きくする。【重要】変えるのは枠の「幅」だけ。
      video / canvas に max-height を付けると鍵盤の白線と実際の手がずれる */
   .with-score .practice-cam .cam-frame {
-    width: min(100%, calc(30dvh * 4 / 3));
+    width: min(100%, calc(38dvh * 4 / 3));
     max-width: none;
   }
 
