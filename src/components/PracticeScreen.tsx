@@ -42,7 +42,7 @@ import {
   type NoteOnMark,
 } from "./drawLandmarks";
 import { CollapsibleSection } from "./CollapsibleSection";
-import { collectLastFingerMisses } from "./fingerMiss";
+import { collectLastFingerMisses, visibleHands } from "./fingerMiss";
 import { feedbackToPlay } from "./feedbackGate";
 import { FingerMissView } from "./FingerMissView";
 import { MidiDeviceSelector } from "./MidiDeviceSelector";
@@ -479,6 +479,8 @@ function PracticeCore({
   const view = lastEntry ? judgmentView(lastEntry) : null;
   // ミスした指の表示(F-12)。やり直し・小節指定開始・曲切替ではログが消えるので、色も自動で消える
   const fingerMisses = collectLastFingerMisses(judge.getLog());
+  // 図に出す手(F-12)。下の帯と右の列の 2 か所に同じ値を渡すこと
+  const fingerHands = visibleHands(song, settings.targetHands);
   // 直前の打鍵が運指ミスなら、文字の判定表示は省く(指の表示と同じ内容になるため)
   const isFingerMiss = lastEntry?.fingering.kind === "miss";
 
@@ -610,7 +612,7 @@ function PracticeCore({
         {/* 【F-13】記録のみモードでは出さない */}
         {calibration && !recordOnly && (
           <div className="finger-slot finger-slot-bottom">
-            <FingerMissView handMisses={fingerMisses ?? []} />
+            <FingerMissView handMisses={fingerMisses ?? []} hands={fingerHands} />
           </div>
         )}
         <div className="practice-info">
@@ -666,7 +668,7 @@ function PracticeCore({
           画面の大きさが変わるたびにマウントし直しになる */}
       {calibration && !recordOnly && (
         <div className="finger-slot finger-slot-info">
-          <FingerMissView handMisses={fingerMisses ?? []} />
+          <FingerMissView handMisses={fingerMisses ?? []} hands={fingerHands} />
         </div>
       )}
 

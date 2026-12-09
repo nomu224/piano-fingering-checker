@@ -8,7 +8,7 @@
 //
 // UI・ブラウザ API に依存しない純 TypeScript(テスト対象)。
 
-import type { FingerNumber, Hand, JudgmentEntry } from "../core/types";
+import type { FingerNumber, Hand, JudgmentEntry, Song } from "../core/types";
 
 /** 1 本の指のミス */
 export interface FingerMiss {
@@ -78,4 +78,52 @@ export function collectLastFingerMisses(
     if (misses && misses.length > 0) result.push({ hand, misses });
   }
   return result;
+}
+
+/**
+ * 図に出す手を決める(仕様書 F-12)。
+ *
+ * 【なぜ絞るのか】この図はビープが鳴った一瞬だけ見るもの。
+ * 一度も色がつかない手が並んでいると、毎回それを読み飛ばすことになって邪魔。
+ * 右手だけの曲(ロング ロング アゴー)や、評価実験の「右手のみ」の条件がこれに当たる。
+ *
+ * 【運指ミスが起こりうる手】
+ * - 譜面に **運指が付いた音(finger !== null)** がある手。
+ *   finger が null の音は判定をスキップする(judge.ts / 仕様書 7.3)ので、
+ *   そういう音しか無い手では運指ミスが絶対に起きない。
+ *   内蔵曲は全音に運指が付いているが、アプリに読み込んだ MusicXML(F-09)は
+ *   一部の音符にしか運指が無いのが普通なので、ここを見ないと灰色の手が復活する
+ * - 判定対象の手の設定(F-07)で外した手も、skipped: handNotTarget になるので同じ
+ *
+ * 【空にしない】絞った結果が空になることがある(例: 右手だけの曲で設定が「左手のみ」)。
+ * 図が空っぽだと壊れて見えるので、絞る前 → 曲に出てくる手 → 左右両方、の順に戻す。
+ *
+ * 返り値は必ず左手 → 右手の順(画面での並びを固定するため)。
+ */
+export function visibleHands(song: Song, targetHands: "both" | "R" | "L"): Hand[] {
+  const order = (set: Set<Hand>): Hand[] => (["L", "R"] as const).filter((h) => set.has(h));
+
+  const withFinger = new Set<Hand>();
+  const anyNote = new Set<Hand>();
+  for (const ev of song.events) {
+    for (const n of ev.notes) {
+      anyNote.add(n.hand);
+      if (n.finger !== null) withFinger.add(n.hand);
+    }
+  }
+
+  // 1. 運指付きの音がある手 ∩ 判定対象の手
+  if (targetHands !== "both") {
+    const narrowed = order(withFinger).filter((h) => h === targetHands);
+    if (narrowed.length > 0) return narrowed;
+  } else if (withFinger.size > 0) {
+    return order(withFinger);
+  }
+
+  // 2. 絞る前(運指付きの音がある手)
+  if (withFinger.size > 0) return order(withFinger);
+  // 3. 曲に出てくる手(運指が無くても)
+  if (anyNote.size > 0) return order(anyNote);
+  // 4. それも無い(壊れたデータ)
+  return ["L", "R"];
 }

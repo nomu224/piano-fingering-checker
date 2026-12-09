@@ -1,7 +1,7 @@
 // 運指ミスの取り出し(仕様書 F-12)のユニットテスト
 import { describe, expect, it } from "vitest";
-import { collectLastFingerMisses } from "../../src/components/fingerMiss";
-import type { FingerNumber, Hand, JudgmentEntry, Note } from "../../src/core/types";
+import { collectLastFingerMisses, visibleHands } from "../../src/components/fingerMiss";
+import type { FingerNumber, Hand, JudgmentEntry, Note, Song } from "../../src/core/types";
 
 /** 判定ログ 1 件を作るヘルパー(必要な項目だけ指定する) */
 function entry(over: {
@@ -163,5 +163,68 @@ describe("collectLastFingerMisses", () => {
     expect(
       collectLastFingerMisses([entry({ eventIndex: 0, midi: 61, wrongNote: true })]),
     ).toBeNull();
+  });
+});
+
+// ---- 図に出す手の決め方(仕様書 F-12)----
+
+/** 曲を作るヘルパー。[手, 指] の並びを 1 イベント 1 音で並べる */
+function song(notes: [Hand, number | null][]): Song {
+  return {
+    id: "t",
+    title: "テスト",
+    difficulty: 1,
+    events: notes.map(([hand, finger], i) => ({
+      index: i,
+      measure: 1,
+      posInMeasure: i + 1,
+      notes: [{ midi: 60 + i, finger, hand }],
+    })),
+  };
+}
+
+describe("visibleHands", () => {
+  it("両手の曲は左手・右手の順で両方出す", () => {
+    expect(visibleHands(song([["R", 1], ["L", 5]]), "both")).toEqual(["L", "R"]);
+  });
+
+  it("右手だけの曲は右手だけ出す", () => {
+    expect(visibleHands(song([["R", 1], ["R", 2]]), "both")).toEqual(["R"]);
+  });
+
+  it("左手だけの曲は左手だけ出す", () => {
+    expect(visibleHands(song([["L", 1]]), "both")).toEqual(["L"]);
+  });
+
+  it("判定対象の手が右手のみなら、両手の曲でも右手だけ出す", () => {
+    expect(visibleHands(song([["R", 1], ["L", 5]]), "R")).toEqual(["R"]);
+  });
+
+  it("判定対象の手が左手のみなら、両手の曲でも左手だけ出す", () => {
+    expect(visibleHands(song([["R", 1], ["L", 5]]), "L")).toEqual(["L"]);
+  });
+
+  it("運指が付いていない手は出さない(F-09 で読み込んだ曲で起きる)", () => {
+    // 左手の音はあるが運指が無い = 運指ミスが絶対に起きない
+    expect(visibleHands(song([["R", 1], ["L", null]]), "both")).toEqual(["R"]);
+  });
+
+  it("絞った結果が空になるときは、絞る前の手に戻す(図が空にならないように)", () => {
+    // 右手だけの曲なのに設定が「左手のみ」
+    expect(visibleHands(song([["R", 1]]), "L")).toEqual(["R"]);
+  });
+
+  it("どこにも運指が無い曲は、曲に出てくる手を出す", () => {
+    expect(visibleHands(song([["R", null], ["L", null]]), "both")).toEqual(["L", "R"]);
+  });
+
+  it("音が 1 つも無い曲でも落ちず、左右両方を返す", () => {
+    expect(visibleHands(song([]), "both")).toEqual(["L", "R"]);
+  });
+
+  it("notes が空のイベントが混ざっていても落ちない", () => {
+    const s = song([["R", 1]]);
+    s.events.push({ index: 1, measure: 1, posInMeasure: 2, notes: [] });
+    expect(visibleHands(s, "both")).toEqual(["R"]);
   });
 });

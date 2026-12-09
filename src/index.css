@@ -120,7 +120,11 @@ input {
   position: relative;
 }
 
+/* 図の縦横比。FingerMissView.tsx の HAND_W(85) / HANDS_GAP(22) / SVG_H(56) と対応する。
+   両手 = (85*2+22) : 56 = 192:56 = 3.4286 / 片手 = 85:56 = 1.5179。
+   下の max-width はすべてこの変数から幅を逆算する(数字を直書きしない) */
 .finger-strip {
+  --finger-strip-aspect: 3.4286;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -131,14 +135,19 @@ input {
   margin: 4px 0;
 }
 
+/* 片手だけ出すとき(その曲で片手しか運指ミスが起きないとき。F-12) */
+.finger-strip-one-hand {
+  --finger-strip-aspect: 1.5179;
+}
+
 /* SVG には width / height を書かず viewBox だけにしてある(FingerMissView.tsx)ので、
-   大きさはここで決める。既定(縦持ち・狭い画面)は今までと同じ 192px。
+   大きさはここで決める。既定(縦持ち・狭い画面)の高さは 56px ぶん(両手なら今までと同じ 192px)。
    【重要】max-height や固定 height を付けてはいけない。preserveAspectRatio の既定(meet)が
    効いて図が中央に小さく描かれ、SVG の内側に余白ができるだけで図は大きくならない */
 .finger-strip-svg {
   width: 100%;
   height: auto;
-  max-width: 192px;
+  max-width: calc(56px * var(--finger-strip-aspect));
 }
 
 .finger-strip-caption {
@@ -449,11 +458,11 @@ input {
   .finger-strip-svg {
     flex: 1 1 auto;
     min-width: 0;
-    /* 【重要】高さ予算から幅を逆算する(.cam-frame と同じ書き方)。縦横比は 192:56。
+    /* 【重要】高さ予算から幅を逆算する(.cam-frame と同じ書き方)。縦横比は出す手の数で変わる。
        max-height ではなく max-width で抑えること(max-height だと preserveAspectRatio の
        既定が効いて、SVG の内側に余白ができるだけで図は大きくならない)。
        この dvh の数字がそのまま「帯の高さ」になり、楽譜に使える高さを削る */
-    max-width: min(100%, calc(16dvh * 192 / 56));
+    max-width: min(100%, calc(16dvh * var(--finger-strip-aspect)));
   }
 
   /* キャプションは 0〜3 行 +「他 N 件」+ 凡例で行数が変わる。
@@ -577,8 +586,8 @@ input {
   /* 【重要】大きさは max-width で決めること(width: 100% / height: auto のまま)。
      この形なら幅が足りないときに高さも一緒に縮むので、preserveAspectRatio の
      余白(letterbox)は起きない。height: 100% にすると、幅が足りないときに
-     高さだけ残って図の左右に余白ができる。縦横比は 192:56 */
+     高さだけ残って図の左右に余白ができる。縦横比は出す手の数で変わる */
   .finger-strip-svg {
-    max-width: min(100%, calc(22dvh * 192 / 56));
+    max-width: min(100%, calc(22dvh * var(--finger-strip-aspect)));
   }
 }
