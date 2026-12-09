@@ -1,0 +1,959 @@
+{
+  "id": "long-long-ago",
+  "title": "ロング ロング アゴー",
+  "difficulty": 1,
+  "events": [
+    {
+      "index": 0,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 3,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 3.5,
+      "posInMeasure": 6,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 81,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 3,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 3.5,
+      "posInMeasure": 6,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 81,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 3,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 3.5,
+      "posInMeasure": 6,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "measure": 8,
+      "measureIndex": 7,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "measure": 9,
+      "measureIndex": 8,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "measure": 9,
+      "measureIndex": 8,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "measure": 9,
+      "measureIndex": 8,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "measure": 9,
+      "measureIndex": 8,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "measure": 10,
+      "measureIndex": 9,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "measure": 10,
+      "measureIndex": 9,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "measure": 10,
+      "measureIndex": 9,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "measure": 10,
+      "measureIndex": 9,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "measure": 11,
+      "measureIndex": 10,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "measure": 11,
+      "measureIndex": 10,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "measure": 11,
+      "measureIndex": 10,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "measure": 11,
+      "measureIndex": 10,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "measure": 12,
+      "measureIndex": 11,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "measure": 12,
+      "measureIndex": 11,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "measure": 12,
+      "measureIndex": 11,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "measure": 12,
+      "measureIndex": 11,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "measure": 13,
+      "measureIndex": 12,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "measure": 13,
+      "measureIndex": 12,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "measure": 13,
+      "measureIndex": 12,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "measure": 13,
+      "measureIndex": 12,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "measure": 13,
+      "measureIndex": 12,
+      "onsetQuarters": 3,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "measure": 13,
+      "measureIndex": 12,
+      "onsetQuarters": 3.5,
+      "posInMeasure": 6,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "measure": 14,
+      "measureIndex": 13,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "measure": 14,
+      "measureIndex": 13,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 81,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "measure": 14,
+      "measureIndex": 13,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 60,
+      "measure": 14,
+      "measureIndex": 13,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "measure": 15,
+      "measureIndex": 14,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "measure": 15,
+      "measureIndex": 14,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "measure": 15,
+      "measureIndex": 14,
+      "onsetQuarters": 1.5,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 64,
+      "measure": 15,
+      "measureIndex": 14,
+      "onsetQuarters": 2,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "measure": 15,
+      "measureIndex": 14,
+      "onsetQuarters": 3,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "measure": 15,
+      "measureIndex": 14,
+      "onsetQuarters": 3.5,
+      "posInMeasure": 6,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 67,
+      "measure": 16,
+      "measureIndex": 15,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    }
+  ]
+}

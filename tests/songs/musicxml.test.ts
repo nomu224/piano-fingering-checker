@@ -348,6 +348,30 @@ describe("実ファイル(かっこう)の変換", () => {
   });
 });
 
+describe("実ファイル(ロング ロング アゴー)の変換", () => {
+  it("内蔵曲 long-long-ago.json と一致する(元の楽譜と JSON のずれを検出)", async () => {
+    // 教本の写真から右手だけを書き起こした楽譜(2026-12-07)。
+    // 左手の伴奏は教本の編曲なので入れていない
+    const fs = await import("node:fs");
+    const xml = fs.readFileSync("gakufu/long-long-ago.musicxml", "utf-8");
+    const expected = JSON.parse(fs.readFileSync("src/songs/long-long-ago.json", "utf-8"));
+
+    const { song } = convertMusicXml(xml, {
+      id: "long-long-ago",
+      title: "ロング ロング アゴー",
+      difficulty: 1,
+    });
+
+    expect(song).toEqual(expected);
+    // 書き起こしの取りこぼし検出: 16 小節 × 右手のみ、全部に指番号が付いている
+    expect(song.events).toHaveLength(68);
+    expect(song.events.at(-1)?.measure).toBe(16);
+    const notes = song.events.flatMap((e) => e.notes);
+    expect(notes.every((n) => n.hand === "R")).toBe(true);
+    expect(notes.every((n) => n.finger !== null && n.finger !== undefined)).toBe(true);
+  });
+});
+
 describe("実ファイル(ロンドン橋)の変換", () => {
   it("内蔵曲 london-bridge.json と一致する(元の楽譜と JSON のずれを検出)", async () => {
     const fs = await import("node:fs");

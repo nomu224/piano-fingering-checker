@@ -14,6 +14,7 @@
 // gakufu/ の楽譜をそのまま文字列として読み込む(Vite の ?raw)。
 // コピーを作らないのは、変換テストが gakufu/ の方を見ているため(正本を 1 つに保つ)。
 import kakkouXml from "../../gakufu/kakkou.musicxml?raw";
+import longLongAgoXml from "../../gakufu/long-long-ago.musicxml?raw";
 import londonBridgeXml from "../../gakufu/ロンドン橋.musicxml?raw";
 
 /** 追加曲の XML を保存するキーの接頭辞 */
@@ -50,6 +51,7 @@ export const builtinMusicXml: Readonly<Record<string, string>> = {
   // doremi(テスト曲)は手書きの JSON で、元の MusicXML が存在しないため楽譜表示に対応しない
   kakkou: kakkouXml,
   "london-bridge": londonBridgeXml,
+  "long-long-ago": longLongAgoXml,
 };
 
 /** 曲 ID の XML を取り出す(無ければ null) */

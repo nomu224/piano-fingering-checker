@@ -9,6 +9,7 @@ import type { Song } from "../core/types";
 import doremiJson from "./doremi.json";
 import kakkouJson from "./kakkou.json";
 import londonBridgeJson from "./london-bridge.json";
+import longLongAgoJson from "./long-long-ago.json";
 import { cleanUpOrphanMusicXml } from "./musicXmlStore";
 import { loadUserSongs } from "./userSongs";
 
@@ -17,9 +18,12 @@ import { loadUserSongs } from "./userSongs";
 export const doremi = doremiJson as unknown as Song;
 export const kakkou = kakkouJson as unknown as Song;
 export const londonBridge = londonBridgeJson as unknown as Song;
+// ロング ロング アゴー(ベイリー)。教本の写真から右手だけを書き起こしたもの。
+// 左手の伴奏は教本の編曲なので入れない(公開リポジトリに置けないため)
+export const longLongAgo = longLongAgoJson as unknown as Song;
 
 /** 内蔵曲(リポジトリに含まれる曲) */
-export const builtinSongs: Song[] = [doremi, kakkou, londonBridge];
+export const builtinSongs: Song[] = [doremi, kakkou, londonBridge, longLongAgo];
 
 /**
  * 内蔵曲 + 追加曲をまとめて返す(楽曲選択 F-04 / F-09)。

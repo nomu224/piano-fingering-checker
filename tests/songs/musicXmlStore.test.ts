@@ -14,6 +14,9 @@ vi.mock("../../gakufu/kakkou.musicxml?raw", () => ({ default: "<score-partwise>�
 vi.mock("../../gakufu/ロンドン橋.musicxml?raw", () => ({
   default: "<score-partwise>ロンドン橋</score-partwise>",
 }));
+vi.mock("../../gakufu/long-long-ago.musicxml?raw", () => ({
+  default: "<score-partwise>ロング ロング アゴー</score-partwise>",
+}));
 
 /** localStorage の代わり(node 環境には無いため) */
 function createFakeStorage(): Storage {
