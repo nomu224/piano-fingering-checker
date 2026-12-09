@@ -646,11 +646,15 @@ function PracticeCore({
         </div>
       )}
 
-      {/* ミスした指の表示(F-12)。左右の手の指を常に並べ、ミスした指に色を付ける。
-          和音の途中のミスが次の打鍵で消えないよう、直前の 1 打鍵ではなく
-          判定ログから「最後にミスしたイベント」を取り出している */}
-      {/* 【F-13】記録のみモードでは出さない */}
-      {calibration && !recordOnly && <FingerMissView handMisses={fingerMisses ?? []} />}
+      {/* ミスした指の表示(F-12)の置き場所【小さい画面用】。
+          大きい画面では下の .finger-slot-bottom のほうを出す(index.css で切り替え)。
+          【重要】CSS の display で切り替えること。条件レンダリングにすると、
+          画面の大きさが変わるたびにマウントし直しになる */}
+      {calibration && !recordOnly && (
+        <div className="finger-slot finger-slot-info">
+          <FingerMissView handMisses={fingerMisses ?? []} />
+        </div>
+      )}
 
       {/* 集計(F-06 の速報値)。ヘッダが 2 行になるのを避けるため、練習情報の列に置く。
           【F-13】記録のみモードでは出さない */}
@@ -663,6 +667,22 @@ function PracticeCore({
         </div>
       </div>
       </div>
+
+      {/* ミスした指の表示(F-12)の置き場所【大きい画面用】。
+          楽譜・カメラの下、横幅いっぱいに置く(開発者要望。実際の手は画面の下にあるので、
+          そこに図があるほうが視線の移動が少ない)。
+          小さい画面(960x600 など)でこちらを出すと、帯のぶん高さが増えて
+          「スクロールなし」の条件が壊れるため、index.css で出し分けている。
+
+          図の中身: 左右の手の指を常に並べ、ミスした指に色を付ける。
+          和音の途中のミスが次の打鍵で消えないよう、直前の 1 打鍵ではなく
+          判定ログから「最後にミスしたイベント」を取り出している */}
+      {/* 【F-13】記録のみモードでは出さない */}
+      {calibration && !recordOnly && (
+        <div className="finger-slot finger-slot-bottom">
+          <FingerMissView handMisses={fingerMisses ?? []} />
+        </div>
+      )}
 
       {/* 操作(F-05: 一時停止 / やり直し / 小節指定開始)+ 結果・設定 */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>

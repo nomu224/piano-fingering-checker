@@ -146,6 +146,14 @@ input {
   line-height: 1.5;
 }
 
+/* ミスした指の図(F-12)の置き場所の出し分け。
+   同じ図を 2 か所に置き、display で片方だけ出す(PracticeScreen.tsx)。
+   既定(縦持ち・960x600 などの横持ち)は右の列の中。
+   大きい画面だけ、下の横幅いっぱいの帯のほうを出す(下の大画面クエリ) */
+.finger-slot-bottom {
+  display: none;
+}
+
 /* カメラ枠の最大幅。PracticeScreen.tsx のインラインから移したもの。
    インラインは CSS より強いので、あちらに残すと大きい画面で広げられない */
 .practice-cam .cam-frame {
@@ -418,10 +426,12 @@ input {
     max-height: 100%;
   }
 
-  /* カメラを大きくする。【重要】変えるのは枠の「幅」だけ。
-     video / canvas に max-height を付けると鍵盤の白線と実際の手がずれる */
+  /* カメラ。【重要】変えるのは枠の「幅」だけ。
+     video / canvas に max-height を付けると鍵盤の白線と実際の手がずれる。
+     28dvh は、カメラ + 次に弾く音 + 判定 + 集計 が右の列に収まる上限の実測値。
+     これより大きくすると、列から溢れて下の指の図に重なる */
   .with-score .practice-cam .cam-frame {
-    width: min(100%, calc(38dvh * 4 / 3));
+    width: min(100%, calc(28dvh * 4 / 3));
     max-width: none;
   }
 
@@ -429,16 +439,32 @@ input {
     max-width: none;
   }
 
-  /* ミスした指の図(F-12)を大きくする。
+  /* ミスした指の図(F-12)は、右の列ではなく下の帯のほうを出す。
+     【重要】小さい画面でこれをやってはいけない。960x600 で実測 591px → 645px になり、
+     「スクロールなし」(2026-10-19 に確認した条件)が壊れる */
+  .finger-slot-info {
+    display: none;
+  }
+
+  .finger-slot-bottom {
+    display: block;
+  }
+
+  /* 下の帯の図。楽譜・カメラの下に横幅いっぱいで置く(PracticeScreen.tsx)。
      【重要】キャプションは横並びのまま(既定)にすること。縦に積むと図はもう少し
-     大きくなるが、その分だけ右の列が高くなり(実測 +148px)、画面に収まらなくなる。
-     余った幅を図に全部渡すだけで、図は 192px → 500px 以上になる */
+     大きくなるが、その分だけ帯が高くなり、楽譜とカメラを押し下げる */
+  .finger-strip {
+    justify-content: center;
+  }
+
   .finger-strip-svg {
     flex: 1 1 auto;
     min-width: 0;
-    /* 高さ予算から幅を逆算する(.cam-frame と同じ書き方)。縦横比は 192:56。
-       max-height ではなく max-width で抑えること(内側に余白が出るだけで図は大きくならない) */
-    max-width: min(100%, calc(15dvh * 192 / 56));
+    /* 【重要】高さ予算から幅を逆算する(.cam-frame と同じ書き方)。縦横比は 192:56。
+       max-height ではなく max-width で抑えること(max-height だと preserveAspectRatio の
+       既定が効いて、SVG の内側に余白ができるだけで図は大きくならない)。
+       この dvh の数字がそのまま「帯の高さ」になり、楽譜に使える高さを削る */
+    max-width: min(100%, calc(16dvh * 192 / 56));
   }
 
   /* キャプションは 0〜3 行 +「他 N 件」+ 凡例で行数が変わる。
