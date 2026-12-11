@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>楽譜を印刷する(実験材料)</title>
+<!--
+  実験で配る楽譜を紙に印刷するためのページ(P20)。
+
+  【使い方】このファイルをブラウザで開く → ファイルを選ぶ → Ctrl+P で印刷
+
+  【実装上の注意。どれかを外すと動かない】
+  1. type="module" にしない。file:// のモジュール読み込みは CORS で落ちる
+  2. MusicXML を fetch で読まない。file:// の fetch はブロックされる。
+     だから <input type="file"> + FileReader を使っている
+  3. osmd.zoom は load() の後に入れる。load() の内部 reset() で 1 に戻るため。
+     → LESSONS.md 2026-12-07 と同じ罠。src/components/ScoreView.tsx も同様
+  4. pageFormat: "A4_P" を指定する。既定は無限 1 ページで A4 で切れる
+  5. drawFingerings: true を明示する。指番号が出ないと紙の意味が無い
+
+  【白紙になったら】npm run dev して
+  http://localhost:5173/tools/print-score.html を開く(サーバー経由にする)
+-->
+<script src="../node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js"></script>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 16px; }
+  #bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+         padding: 10px; background: #eee; border-radius: 8px; margin-bottom: 12px; }
+  #msg { color: #b00; font-size: 14px; }
+  #hint { font-size: 13px; color: #444; line-height: 1.6; }
+  #score { background: #fff; }
+  /* 印刷するときは操作パネルを消す */
+  @media print {
+    #bar, #hint { display: none; }
+    body { padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <label>楽譜ファイル:
+    <input type="file" id="file" accept=".musicxml,.xml">
+  </label>
+  <label>拡大率:
+    <input type="number" id="zoom" value="1.0" step="0.1" min="0.4" max="2.5" style="width:60px">
+  </label>
+  <button id="print" disabled>印刷する</button>
+  <span id="msg"></span>
+</div>
+
+<div id="hint">
+  <b>実験で配る紙(6 枚)</b><br>
+  指示どおり(ok): <code>gakufu/acc-a-single.musicxml</code> /
+  <code>acc-b-chord.musicxml</code> / <code>acc-c-thumbunder.musicxml</code><br>
+  わざと違う指(ng): <code>gakufu/print-only/acc-a-single-ng.musicxml</code> /
+  <code>acc-b-chord-ng.musicxml</code> / <code>acc-c-thumbunder-ng.musicxml</code><br>
+  ng の紙は<b>タイトルに「(わざと違う指)」が入っている</b>ので、ok と見分けられる。
+</div>
+
+<div id="score"></div>
+
+<script>
+(function () {
+  var el = document.getElementById("score");
+  var msg = document.getElementById("msg");
+  var printBtn = document.getElementById("print");
+  var zoomInput = document.getElementById("zoom");
+  var lastXml = null;
+
+  if (typeof opensheetmusicdisplay === "undefined") {
+    msg.textContent =
+      "OSMD を読み込めませんでした。npm install を済ませてから開いてください。" +
+      "それでも白紙なら npm run dev して http://localhost:5173/tools/print-score.html を開いてください。";
+    return;
+  }
+
+  var osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(el, {
+    autoResize: true,
+    drawTitle: true,          // ng の紙を見分けるためタイトルを出す
+    drawFingerings: true,     // ★ これが無いと指番号が出ない = 紙の意味が無い
+    fingeringPosition: "above",
+    drawPartNames: false,
+    pageFormat: "A4_P",       // ★ 既定は無限 1 ページ。A4 で切れてしまう
+  });
+
+  function render(xml) {
+    msg.textContent = "読み込み中…";
+    osmd.load(xml).then(function () {
+      // ★ zoom は load() の後。load() の内部 reset() で 1 に戻るため
+      //   (LESSONS.md 2026-12-07 と同じ罠)
+      osmd.zoom = parseFloat(zoomInput.value) || 1.0;
+      osmd.render();
+      msg.textContent = "";
+      printBtn.disabled = false;
+    }).catch(function (e) {
+      msg.textContent = "読み込めませんでした: " + (e && e.message ? e.message : e);
+      printBtn.disabled = true;
+    });
+  }
+
+  document.getElementById("file").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    // ★ fetch は file:// で使えないので FileReader で読む
+    var r = new FileReader();
+    r.onload = function () { lastXml = r.result; render(lastXml); };
+    r.onerror = function () { msg.textContent = "ファイルを読めませんでした。"; };
+    r.readAsText(f);
+  });
+
+  zoomInput.addEventListener("change", function () {
+    if (lastXml) render(lastXml);
+  });
+
+  printBtn.addEventListener("click", function () { window.print(); });
+})();
+</script>
+</body>
+</html>
