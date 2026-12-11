@@ -159,13 +159,13 @@ describe("わざと違う指(ng)版", () => {
     }
   });
 
-  it("指を変えた音が 3 人で 50 打鍵以上ある(検出率の分母が足りるか)", async () => {
+  it("指を変えた音が 4 人で 50 打鍵以上ある(検出率の分母が足りるか)", async () => {
     // 分母 = 指示した指 ≠ 譜面の指 かつ判定できた打鍵。
-    // 判定不能で抜ける分があるので、余裕を見て 1 人 17 打鍵(3 人で 51)を下限にする
+    // 判定不能で抜ける分があるので、余裕を見て 1 人 13 打鍵(4 人で 52)を下限にする
     const table = await ngTable();
     for (const [file, rows] of Object.entries(table)) {
       const changed = rows.filter((r) => r.changed).length;
-      expect(changed * 3, `${file} の分母`).toBeGreaterThanOrEqual(50);
+      expect(changed * 4, `${file} の分母`).toBeGreaterThanOrEqual(50);
     }
   });
 

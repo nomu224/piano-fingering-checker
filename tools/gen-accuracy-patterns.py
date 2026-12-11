@@ -55,7 +55,7 @@ C = C_FIG * 2                                # 15x2 = 30 打鍵
 #   同時に満たす組み合わせは **存在しない**(1〜5 の昇順 3 つ組を全列挙して確認)。
 #
 # 【変える音を多くする理由】検出率の分母は「**指示した指 ≠ 譜面の指**」の打鍵だけ。
-#   変える音が少ないと分母が足りなくなる。1 条件あたり 3 人合計で 50 打鍵以上を狙う。
+#   変える音が少ないと分母が足りなくなる。1 条件あたり 4 人合計で 100 打鍵以上を狙う。
 #
 # 【要・試奏】3 つとも、実際に弾けるか開発者が確かめること。弾けなければその ng は作らない。
 
@@ -198,7 +198,7 @@ for title, fname, bars, ng in PATTERNS:
         ok = False
     rows = ng_table(bars, ng)
     changed = sum(1 for r in rows if r["changed"])
-    print(f"    ng: 指を変えた音 {changed} / {len(rows)}  -> 3 人で {changed * 3} 打鍵")
+    print(f"    ng: 指を変えた音 {changed} / {len(rows)}  -> 4 人で {changed * 4} 打鍵")
     if changed == 0:
         print("    ★エラー: ok と同じ運指になっている")
         ok = False
