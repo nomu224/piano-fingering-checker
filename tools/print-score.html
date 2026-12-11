@@ -27,7 +27,9 @@
          padding: 10px; background: #eee; border-radius: 8px; margin-bottom: 12px; }
   #msg { color: #b00; font-size: 14px; }
   #hint { font-size: 13px; color: #444; line-height: 1.6; }
-  #score { background: #fff; }
+  /* ★ 幅を固定する。可変にするとウィンドウの幅でページ数が変わり、
+     狭い画面では 7 小節の楽譜が 4 ページに割れてしまう(実測) */
+  #score { background: #fff; width: 1000px; }
   /* 印刷するときは操作パネルを消す */
   @media print {
     #bar, #hint { display: none; }
@@ -54,7 +56,8 @@
   <code>acc-b-chord.musicxml</code> / <code>acc-c-thumbunder.musicxml</code><br>
   わざと違う指(ng): <code>gakufu/print-only/acc-a-single-ng.musicxml</code> /
   <code>acc-b-chord-ng.musicxml</code> / <code>acc-c-thumbunder-ng.musicxml</code><br>
-  ng の紙は<b>タイトルに「(わざと違う指)」が入っている</b>ので、ok と見分けられる。
+  ng の紙は<b>タイトルに「(わざと違う指)」が入っている</b>ので、ok と見分けられる。<br>
+  <b>印刷は A4 縦。</b>プレビューで 2 ページ目が空白なら「拡大率」を少し下げる。
 </div>
 
 <div id="score"></div>
