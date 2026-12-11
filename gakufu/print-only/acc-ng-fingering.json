@@ -1,0 +1,680 @@
+{
+  "acc-a-single": [
+    {
+      "eventIndex": 0,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 1,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 2,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 3,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 4,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 5,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 6,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 7,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 8,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 9,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 10,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 11,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 12,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 13,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 14,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 15,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 16,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 17,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 18,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 19,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 20,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 21,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 22,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 23,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 24,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 25,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 26,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 27,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 28,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 29,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 5,
+      "changed": true
+    },
+    {
+      "eventIndex": 30,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 31,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 32,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    }
+  ],
+  "acc-b-chord": [
+    {
+      "eventIndex": 0,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 0,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 0,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    },
+    {
+      "eventIndex": 1,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 1,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 2,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 2,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 2,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    },
+    {
+      "eventIndex": 3,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 3,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 4,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 4,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 4,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    },
+    {
+      "eventIndex": 5,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 5,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 6,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 6,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 6,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    },
+    {
+      "eventIndex": 7,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 7,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 8,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 8,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 8,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    },
+    {
+      "eventIndex": 9,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 9,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 10,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 10,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 10,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    },
+    {
+      "eventIndex": 11,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 11,
+      "midi": 77,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 12,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 12,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 12,
+      "midi": 79,
+      "scoreFinger": 5,
+      "instructedFinger": 5,
+      "changed": false
+    }
+  ],
+  "acc-c-thumbunder": [
+    {
+      "eventIndex": 0,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 1,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 2,
+      "changed": false
+    },
+    {
+      "eventIndex": 2,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 3,
+      "changed": false
+    },
+    {
+      "eventIndex": 3,
+      "midi": 77,
+      "scoreFinger": 1,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 4,
+      "midi": 79,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 5,
+      "midi": 81,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 6,
+      "midi": 83,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 7,
+      "midi": 84,
+      "scoreFinger": 5,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 8,
+      "midi": 83,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 9,
+      "midi": 81,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 10,
+      "midi": 79,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 11,
+      "midi": 77,
+      "scoreFinger": 1,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 12,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 3,
+      "changed": false
+    },
+    {
+      "eventIndex": 13,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 2,
+      "changed": false
+    },
+    {
+      "eventIndex": 14,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 15,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    },
+    {
+      "eventIndex": 16,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 2,
+      "changed": false
+    },
+    {
+      "eventIndex": 17,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 3,
+      "changed": false
+    },
+    {
+      "eventIndex": 18,
+      "midi": 77,
+      "scoreFinger": 1,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 19,
+      "midi": 79,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 20,
+      "midi": 81,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 21,
+      "midi": 83,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 22,
+      "midi": 84,
+      "scoreFinger": 5,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 23,
+      "midi": 83,
+      "scoreFinger": 4,
+      "instructedFinger": 3,
+      "changed": true
+    },
+    {
+      "eventIndex": 24,
+      "midi": 81,
+      "scoreFinger": 3,
+      "instructedFinger": 2,
+      "changed": true
+    },
+    {
+      "eventIndex": 25,
+      "midi": 79,
+      "scoreFinger": 2,
+      "instructedFinger": 1,
+      "changed": true
+    },
+    {
+      "eventIndex": 26,
+      "midi": 77,
+      "scoreFinger": 1,
+      "instructedFinger": 4,
+      "changed": true
+    },
+    {
+      "eventIndex": 27,
+      "midi": 76,
+      "scoreFinger": 3,
+      "instructedFinger": 3,
+      "changed": false
+    },
+    {
+      "eventIndex": 28,
+      "midi": 74,
+      "scoreFinger": 2,
+      "instructedFinger": 2,
+      "changed": false
+    },
+    {
+      "eventIndex": 29,
+      "midi": 72,
+      "scoreFinger": 1,
+      "instructedFinger": 1,
+      "changed": false
+    }
+  ]
+}

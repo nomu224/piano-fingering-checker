@@ -95,3 +95,105 @@ describe("判定精度の測定パターン(gakufu/acc-*.musicxml)", () => {
     }
   });
 });
+
+// ---- わざと違う指(ng)版と、指示運指の表 ----
+//
+// 【ここが一番危ない】指示運指 JSON の eventIndex は Python の generator が
+// 独自に数えた値で、アプリが使う番号は convertMusicXml() が数えた値。
+// ずれても何のエラーも出ず、**検出率の分母だけが静かに間違う**。
+// なので「JSON の全行がアプリ側の譜面と一致すること」を機械で確かめる。
+
+type NgRow = {
+  eventIndex: number;
+  midi: number;
+  scoreFinger: number;
+  instructedFinger: number;
+  changed: boolean;
+};
+
+async function ngTable(): Promise<Record<string, NgRow[]>> {
+  const fs = await import("node:fs");
+  return JSON.parse(fs.readFileSync("gakufu/print-only/acc-ng-fingering.json", "utf-8"));
+}
+
+describe("わざと違う指(ng)版", () => {
+  it("ng の楽譜が 2 本以上ある(試奏で弾けない条件を 1 つ見送っても成立する)", async () => {
+    const fs = await import("node:fs");
+    const files = fs
+      .readdirSync("gakufu/print-only")
+      .filter((f) => f.startsWith("acc-") && f.endsWith("-ng.musicxml"));
+    expect(files.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("ng の楽譜はアプリに読み込む gakufu/ の直下に置かれていない(当日の取り違え防止)", async () => {
+    const fs = await import("node:fs");
+    const stray = fs.readdirSync("gakufu").filter((f) => f.includes("-ng."));
+    expect(stray).toEqual([]);
+  });
+
+  it("指示運指の表の全行が、ok の楽譜の eventIndex / midi / finger と一致する", async () => {
+    // ★ ここがずれると検出率の分母が間違う(しかもエラーは出ない)
+    const table = await ngTable();
+    for (const [file, rows] of Object.entries(table)) {
+      const song = await load(file);
+      for (const row of rows) {
+        const ev = song.events[row.eventIndex];
+        expect(ev, `${file}: eventIndex ${row.eventIndex} が楽譜に無い`).toBeDefined();
+        const note = ev.notes.find((n) => n.midi === row.midi);
+        expect(
+          note,
+          `${file}: eventIndex ${row.eventIndex} に midi ${row.midi} が無い`,
+        ).toBeDefined();
+        expect(note?.finger, `${file}: eventIndex ${row.eventIndex} midi ${row.midi} の指`).toBe(
+          row.scoreFinger,
+        );
+      }
+    }
+  });
+
+  it("表の行数が ok の楽譜の打鍵数と一致する(音の取りこぼしが無い)", async () => {
+    const table = await ngTable();
+    for (const [file, rows] of Object.entries(table)) {
+      const song = await load(file);
+      expect(rows.length).toBe(song.events.flatMap((e) => e.notes).length);
+    }
+  });
+
+  it("指を変えた音が 4 人で 50 打鍵以上ある(検出率の分母が足りるか)", async () => {
+    // 分母 = 指示した指 ≠ 譜面の指 かつ判定できた打鍵。
+    // 判定不能で抜ける分があるので、余裕を見て 1 人 13 打鍵(4 人で 52)を下限にする
+    const table = await ngTable();
+    for (const [file, rows] of Object.entries(table)) {
+      const changed = rows.filter((r) => r.changed).length;
+      expect(changed * 4, `${file} の分母`).toBeGreaterThanOrEqual(50);
+    }
+  });
+
+  it("changed の印が scoreFinger と instructedFinger の違いと合っている", async () => {
+    const table = await ngTable();
+    for (const rows of Object.values(table)) {
+      for (const r of rows) {
+        expect(r.changed).toBe(r.scoreFinger !== r.instructedFinger);
+      }
+    }
+  });
+
+  it("指示した指も 1〜5 の範囲で、和音の中で重複・交差しない(弾けない運指を渡さない)", async () => {
+    const table = await ngTable();
+    for (const [file, rows] of Object.entries(table)) {
+      const byEvent = new Map<number, NgRow[]>();
+      for (const r of rows) {
+        expect(r.instructedFinger).toBeGreaterThanOrEqual(1);
+        expect(r.instructedFinger).toBeLessThanOrEqual(5);
+        byEvent.set(r.eventIndex, [...(byEvent.get(r.eventIndex) ?? []), r]);
+      }
+      for (const [idx, ev] of byEvent) {
+        if (ev.length < 2) continue;
+        const sorted = [...ev].sort((a, b) => a.midi - b.midi);
+        const fingers = sorted.map((r) => r.instructedFinger);
+        expect(new Set(fingers).size, `${file} ${idx}: 和音で同じ指`).toBe(fingers.length);
+        expect(fingers, `${file} ${idx}: 和音で指が交差`).toEqual([...fingers].sort());
+      }
+    }
+  });
+});
