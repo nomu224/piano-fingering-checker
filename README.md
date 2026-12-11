@@ -301,3 +301,20 @@ tools/
 gakufu/        元の楽譜ファイル(MusicXML)
 tests/         Vitest ユニットテスト(core / vision / midi / audio / songs / components)
 ```
+
+## 実験で配る楽譜を印刷する
+
+`tools/print-score.html` をブラウザで開き、ファイルを選んで Ctrl+P。
+
+- **指示どおり(ok)**: `gakufu/acc-a-single.musicxml` / `acc-b-chord.musicxml` / `acc-c-thumbunder.musicxml`
+- **わざと違う指(ng)**: `gakufu/print-only/` の `*-ng.musicxml`(タイトルに「(わざと違う指)」が入る)
+
+**ウィンドウを広くしてから印刷する**(狭いとページが分かれる)。
+白紙になるときは `npm run dev` して `http://localhost:5173/tools/print-score.html` を開く。
+
+楽譜を作り直すには `python tools/gen-accuracy-patterns.py`。
+検算が通らないと物理的に弾けない運指が混じるので、**「検算: OK」が出ることを必ず確認**する。
+
+> `gakufu/print-only/acc-ng-fingering.json` は**実験後の集計(検出率の分母)で使う**。
+> 印刷用の一時ファイルではないので**消さないこと**。
+
