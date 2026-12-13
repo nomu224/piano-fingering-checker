@@ -15,6 +15,10 @@
 // コピーを作らないのは、変換テストが gakufu/ の方を見ているため(正本を 1 つに保つ)。
 import kakkouXml from "../../gakufu/kakkou.musicxml?raw";
 import longLongAgoXml from "../../gakufu/long-long-ago.musicxml?raw";
+import augustinXml from "../../gakufu/augustin.musicxml?raw";
+import accASingleXml from "../../gakufu/acc-a-single.musicxml?raw";
+import accBChordXml from "../../gakufu/acc-b-chord.musicxml?raw";
+import accCThumbUnderXml from "../../gakufu/acc-c-thumbunder.musicxml?raw";
 import londonBridgeXml from "../../gakufu/ロンドン橋.musicxml?raw";
 
 /** 追加曲の XML を保存するキーの接頭辞 */
@@ -48,10 +52,14 @@ function getStorage(): Storage | null {
  * 変換テストが見ている元ファイルと食い違うため)。
  */
 export const builtinMusicXml: Readonly<Record<string, string>> = {
-  // doremi(テスト曲)は手書きの JSON で、元の MusicXML が存在しないため楽譜表示に対応しない
+  // test-doremi(テスト曲)は手書きの JSON で、元の MusicXML が存在しないため楽譜表示に対応しない
   kakkou: kakkouXml,
   "london-bridge": londonBridgeXml,
   "long-long-ago": longLongAgoXml,
+  augustin: augustinXml,
+  "acc-a-single": accASingleXml,
+  "acc-b-chord": accBChordXml,
+  "acc-c-thumbunder": accCThumbUnderXml,
 };
 
 /** 曲 ID の XML を取り出す(無ければ null) */

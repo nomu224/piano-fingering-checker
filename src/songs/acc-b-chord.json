@@ -1,0 +1,289 @@
+{
+  "id": "acc-b-chord",
+  "title": "B 和音",
+  "difficulty": 1,
+  "events": [
+    {
+      "index": 0,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 2,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        },
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 2,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        },
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 2,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        },
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 2,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        },
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 2,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        },
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 2,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 74,
+          "finger": 2,
+          "hand": "R"
+        },
+        {
+          "midi": 77,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 1,
+          "hand": "R"
+        },
+        {
+          "midi": 76,
+          "finger": 3,
+          "hand": "R"
+        },
+        {
+          "midi": 79,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    }
+  ]
+}

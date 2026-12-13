@@ -6,6 +6,10 @@
 // - 追加曲: アプリから読み込んでブラウザに保存したもの(F-09。userSongs.ts が管理)
 
 import type { Song } from "../core/types";
+import accASingleJson from "./acc-a-single.json";
+import accBChordJson from "./acc-b-chord.json";
+import accCThumbUnderJson from "./acc-c-thumbunder.json";
+import augustinJson from "./augustin.json";
 import doremiJson from "./doremi.json";
 import kakkouJson from "./kakkou.json";
 import londonBridgeJson from "./london-bridge.json";
@@ -21,9 +25,35 @@ export const londonBridge = londonBridgeJson as unknown as Song;
 // ロング ロング アゴー(ベイリー)。教本の写真から右手だけを書き起こしたもの。
 // 左手の伴奏は教本の編曲なので入れない(公開リポジトリに置けないため)
 export const longLongAgo = longLongAgoJson as unknown as Song;
+// かわいいオーガスティン(ドイツの曲)。教本の写真から右手だけを書き起こしたもの。
+// 左手の伴奏は教本の編曲なので入れない(ロング ロング アゴーと同じ理由)
+export const augustin = augustinJson as unknown as Song;
 
-/** 内蔵曲(リポジトリに含まれる曲) */
-export const builtinSongs: Song[] = [doremi, kakkou, londonBridge, longLongAgo];
+// 評価実験用の測定パターン(仕様書 8.3 (b) / F-13)。曲ではなく運指判定の精度を測る打鍵の並び。
+// わざと違う指を指示する ng 版は内蔵しない(紙に印刷して参加者に見せるもの。
+// アプリに入れると指示どおり弾いたのに「運指ミス 0」になり検出率が測れなくなる)
+export const accASingle = accASingleJson as unknown as Song;
+export const accBChord = accBChordJson as unknown as Song;
+export const accCThumbUnder = accCThumbUnderJson as unknown as Song;
+
+/**
+ * 内蔵曲(リポジトリに含まれる曲)。
+ *
+ * 【重要】**末尾に足すこと**。先頭に入れると既定で選ばれる曲が変わる
+ * (songSelection.ts は該当 ID が無いとき songs[0] に戻すため)。
+ * 曲を増やすときは musicXmlStore.ts の builtinMusicXml にも足すこと(楽譜表示 F-11)。
+ * 揃っているかは tests/songs/builtinSongs.test.ts が確かめている。
+ */
+export const builtinSongs: Song[] = [
+  doremi,
+  kakkou,
+  londonBridge,
+  longLongAgo,
+  augustin,
+  accASingle,
+  accBChord,
+  accCThumbUnder,
+];
 
 /**
  * 内蔵曲 + 追加曲をまとめて返す(楽曲選択 F-04 / F-09)。
