@@ -27,6 +27,7 @@
       <note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><fingering>1</fingering></technical></notations></note>
     </measure>
     <measure number="5">
+      <print new-system="yes"/>
       <note><pitch><step>D</step><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><dot/><staff>1</staff><notations><technical><fingering>4</fingering></technical></notations></note>
       <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><notations><technical><fingering>5</fingering></technical></notations></note>
       <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><notations><technical><fingering>4</fingering></technical></notations></note>
@@ -48,6 +49,7 @@
       <note><rest/><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
     </measure>
     <measure number="9">
+      <print new-system="yes"/>
       <note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><fingering>4</fingering></technical></notations></note>
       <note><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><fingering>1</fingering></technical></notations></note>
       <note><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><fingering>1</fingering></technical></notations></note>
@@ -69,6 +71,7 @@
       <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><notations><technical><fingering>2</fingering></technical></notations></note>
     </measure>
     <measure number="13">
+      <print new-system="yes"/>
       <note><pitch><step>D</step><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>quarter</type><dot/><staff>1</staff><notations><technical><fingering>4</fingering></technical></notations></note>
       <note><pitch><step>E</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><notations><technical><fingering>5</fingering></technical></notations></note>
       <note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><staff>1</staff><notations><technical><fingering>4</fingering></technical></notations></note>

@@ -38,6 +38,9 @@ out.write('  <part-list><score-part id="P1"><part-name>Piano</part-name></score-
 out.write('  <part id="P1">\n')
 for i, bar in enumerate(MEASURES, 1):
     out.write('    <measure number="%d">\n' % i)
+    if i in (5, 9, 13):
+        # 紙の楽譜と同じ「4 小節で 1 段」にする(見た目だけ。変換は <print> を読まない)
+        out.write('      <print new-system="yes"/>\n')
     if i == 1:
         out.write('      <attributes><divisions>2</divisions><key><fifths>1</fifths></key>'
                   '<time><beats>3</beats><beat-type>4</beat-type></time><staves>1</staves>'

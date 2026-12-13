@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  書き起こした MusicXML を五線譜で表示して、紙の楽譜と見比べるためのページ。
+  開発サーバ経由で開く: http://localhost:5173/tools/preview-score.html?f=/gakufu/augustin.musicxml
+
+  注意(LESSONS.md):
+  - OSMD は UMD 版を <script> タグで読む(type="module" は file:// で動かないため)
+  - zoom は load() の **後** に入れる(load() が内部で reset() して 1 倍に戻すため)
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>楽譜プレビュー</title>
+  <script src="../node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js"></script>
+  <style>
+    body { margin: 0; background: #fff; font-family: sans-serif; }
+    #score { width: 1100px; background: #fff; }
+    #msg { padding: 8px 12px; color: #c00; }
+  </style>
+</head>
+<body>
+  <div id="msg"></div>
+  <div id="score"></div>
+  <script>
+    (async function () {
+      const msg = document.getElementById("msg");
+      try {
+        const q = new URLSearchParams(location.search);
+        const file = q.get("f") || "/gakufu/augustin.musicxml";
+        document.getElementById("score").style.width = (q.get("w") || "1100") + "px";
+        const res = await fetch(file);
+        if (!res.ok) throw new Error(file + " が読めません (" + res.status + ")");
+        const xml = await res.text();
+
+        const osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay("score", {
+          autoResize: false,
+          newSystemFromXML: true,
+          drawTitle: true,
+          drawPartNames: false,
+          drawFingerings: true,
+          fingeringPosition: "above",
+          drawMeasureNumbers: true,
+          measureNumberInterval: 1,
+        });
+        window.osmd = osmd; // 外から拡大率を変えられるように
+        await osmd.load(xml);
+        osmd.zoom = parseFloat(q.get("z") || "1.0"); // ← load() の後でないと効かない
+        osmd.render();
+        document.title = "描画完了";
+      } catch (e) {
+        msg.textContent = "エラー: " + e.message;
+        document.title = "エラー";
+      }
+    })();
+  </script>
+</body>
+</html>
