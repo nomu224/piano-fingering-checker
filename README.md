@@ -324,7 +324,8 @@ tests/         Vitest ユニットテスト(core / vision / midi / audio / songs
 - **指示どおり(ok)**: `gakufu/acc-a-single.musicxml` / `acc-b-chord.musicxml` / `acc-c-thumbunder.musicxml`
 - **わざと違う指(ng)**: `gakufu/print-only/` の `*-ng.musicxml`(タイトルに「(わざと違う指)」が入る)
 
-**ウィンドウを広くしてから印刷する**(狭いとページが分かれる)。
+楽譜の幅は 1000px に固定してあるので、**窓の広さは結果に影響しない**。
+プレビューで 2 ページ目が空白になるときは、ページ上部の「拡大率」を少し下げる。
 白紙になるときは `npm run dev` して `http://localhost:5173/tools/print-score.html` を開く。
 
 楽譜を作り直すには `python tools/gen-accuracy-patterns.py`。
