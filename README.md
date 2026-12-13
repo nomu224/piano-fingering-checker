@@ -16,9 +16,11 @@
 - **実 MIDI 入力 完了**: Web MIDI API による実キーボード入力(F-01: デバイス一覧・選択・接続ガイド)
 - **参照音 完了**: 押した音をアプリが鳴らす(F-08。音源を持たない MIDI キーボードでも練習できる)
 - **楽譜ファイルの追加 完了**: アプリ内で運指付き MusicXML を読み込んで曲を増やせる(F-09)
-- **内蔵曲**: ドレミファソファミレド(テスト曲)/ かっこう / ロンドン橋
+- **内蔵曲**(仕様書 8.3): ドレミファソファミレド(テスト曲)/ かっこう / ロンドン橋 /
+  ロング ロング アゴー / かわいいオーガスティン / 評価実験用の測定パターン 3 つ(A 単音 / B 和音 / C 指くぐり)
 - **実機確認**: Android タブレットの公開サイトで「かっこう」「ロンドン橋」の練習が動作(2026-09-13)
-- **残件**: バイエル曲データの投入(8.3。運指付き MusicXML を用意すればアプリから追加できる)
+- **残件**: 評価実験の課題曲(運指付き MusicXML を用意して「楽譜を追加」から読み込む。
+  曲が確定したら下の手順 B で内蔵曲にできる)
 
 ## セットアップ
 
@@ -155,14 +157,27 @@ PC の Web カメラが必要です(タブレットで確認する場合は内�
    ```
 
 3. 警告(運指の無い音符・装飾音の除外など)が出たら内容を確認する
-4. `src/songs/index.ts` に 2 行追加してレジストリに登録する:
+4. **レジストリ 2 つの両方に登録する**(片方だけだと「曲は出るのに楽譜が出ない」):
+
+   `src/songs/index.ts`(曲そのもの。**末尾に足す**。先頭に入れると既定の曲が変わる):
 
    ```ts
    import beyer08Json from "./beyer-08.json";
-   export const builtinSongs: Song[] = [doremi, kakkou, londonBridge, beyer08Json as unknown as Song];
+   export const beyer08 = beyer08Json as unknown as Song;
+   export const builtinSongs: Song[] = [...これまでの曲, beyer08];
    ```
 
-5. `npm run dev` で起動すると練習画面の曲選択に表示される
+   `src/songs/musicXmlStore.ts`(楽譜表示 F-11 のための元 MusicXML):
+
+   ```ts
+   import beyer08Xml from "../../gakufu/beyer-08.musicxml?raw";
+   export const builtinMusicXml = { ...これまでの曲, "beyer-08": beyer08Xml };
+   ```
+
+5. `tests/songs/builtinSongs.test.ts` の対応表に 1 行足す
+   (**ここを足さないとテストが落ちる**。コミットした JSON が元の MusicXML と
+   ずれていないかを、この表を使って毎回確かめているため)
+6. `npm run test` を通してから `npm run dev` で曲選択に出ることを確認する
 
 ※ この変換スクリプトには Node.js **22.18 以上**が必要です(変換ロジックの TypeScript を直接読むため)。
 
