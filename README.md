@@ -326,6 +326,21 @@ tests/         Vitest ユニットテスト(core / vision / midi / audio / songs
 
 楽譜の幅は 1000px に固定してあるので、**窓の広さは結果に影響しない**。
 プレビューで 2 ページ目が空白になるときは、ページ上部の「拡大率」を少し下げる。
+
+#### 実験の 6 枚をまとめて刷る(こちらが簡単)
+
+`tools/print-sheet.html` をダブルクリックで開くと、**6 枚ぶんが最初から表示される**。
+ファイルを選ぶ操作は要らない。「この 6 枚を印刷する」を押すだけ。
+
+楽譜を作り直したら、このページも作り直すこと:
+
+```bash
+python tools/gen-print-sheet.py
+```
+
+忘れると**配る紙だけが古い運指**になる(アプリは新しい運指で判定するので、
+ミスでないものがミスとして数えられる)。
+`tests/songs/printSheet.test.ts` が、埋め込みと元ファイルの一致を毎回確かめている。
 白紙になるときは `npm run dev` して `http://localhost:5173/tools/print-score.html` を開く。
 
 楽譜を作り直すには `python tools/gen-accuracy-patterns.py`。
