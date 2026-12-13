@@ -20,8 +20,12 @@
 ## 仕様書の該当章
 
 - **8.3 初期収録曲** ← 書き換える(内蔵曲の一覧が変わるため)
-- **F-04 楽曲選択** ← 「バイエルの練習曲など」が実態と違う(内蔵曲にバイエルは 1 曲も無い)。直す
-- **8 章冒頭** ← 「元データはバイエルの運指付き MusicXML」も同様。直す
+- **F-04 楽曲選択**(172 行目)← 「バイエルの練習曲など」が実態と違う(内蔵曲にバイエルは 1 曲も無い)。直す
+- **8 章冒頭**(381 行目)← 「元データはバイエルの運指付き MusicXML」も同様。直す
+- **2.1 やること**(57 行目)← 「バイエルの練習曲 数曲から開始」も同様。直す
+
+※ 直さないもの(履歴・例示・候補として正しいもの): 仕様書 388 行目(JSON スキーマの例示)、
+487 行目(11 章 P5 の履歴)、`CLAUDE.md` の進捗ログ、`experiment-song-criteria.md` の楽曲候補表
 - 8.1 楽曲データ形式 / 8.2 変換スクリプト / F-09 / F-11(変更なし。既存の仕組みに乗せるだけ)
 
 ※ F-04 の「曲名・難易度・小節数を表示」が未実装(`<option>` は曲名だけ)なのは**今回は触らない**。
@@ -75,15 +79,22 @@
 ### 直す(テスト)
 
 7. `tests/songs/musicXmlStore.test.ts` — 新しい `?raw` import 4 本すべてに `vi.mock` を足す
+
+   ※ `?raw` は vitest でも実ファイルを解決できるので **mock は必須ではない**。
+   既存の流儀に揃えるために足すだけ。**テスト B は mock なしで書ける**
 8. **新規テスト 2 本**(下の「機械で守ること」参照)
 
 ### 直す(手順書)
 
-9. `docs/accuracy-measurement.md` — 読み込み手順を消す / 確認項目のイベント数を直す
-10. `docs/experiment-script.md` — 同上。**`acc-` の削除チェックは残す**
-11. `docs/experiment-song-criteria.md` — 「決めたあとにやること」の読み込み手順
-12. `docs/experiment-protocol.md` — 課題曲は**今までどおり読み込みが必要**だと明記
-13. `README.md` — 内蔵曲一覧 / 内蔵曲にする手順に `musicXmlStore.ts` への登録を追記
+9. `docs/accuracy-measurement.md:100` — **「削除 + 読み込み + 確認」が 1 行に混ざっている**。
+   読み込みだけ消し、**`acc-` の削除チェックは残す**。括弧内の「(2) が付いて」は事実と違うので直す
+10. `docs/experiment-script.md:33-36` — 同上。**`acc-` の削除チェックと課題曲の読み込みは残す**。
+    36 行目の「1 / 33 のように 30 以上」の例示は A の値なので、A/B/C の 3 行に分ける
+11. `docs/experiment-song-criteria.md:70-75` — **消さない**。ここは「課題曲を決めたあと」の手順で
+    今も正しい(課題曲は内蔵化しない)。内蔵曲にする選択肢を 1 行足すだけ
+12. `docs/experiment-protocol.md:72` — 課題曲は**今までどおり読み込みが必要**だと明記
+13. `README.md` — 19 行目の内蔵曲一覧を新しく / 21 行目の「残件: バイエル曲データの投入」が
+    8.3 の書き換えで宙に浮くので処理 / 内蔵曲にする手順に `musicXmlStore.ts` への登録を追記
 14. `CLAUDE.md` — 進捗ログに 1 行
 
 ## 機械で守ること(今回いちばん大事)
@@ -103,9 +114,38 @@
 作り直して JSON を更新し忘れると、**参加者が見る紙は新しい運指・アプリの判定は古い運指**に
 なり、検出率も誤警報率も静かに壊れる。当日も集計時も気付けない。
 
-→ **「`src/songs/<id>.json` が `convertMusicXml(gakufu/<id>.musicxml)` と完全一致する」
+→ **「`src/songs/<id>.json` が、対応する MusicXML を変換した結果と完全一致する」
 テストを足す。** 新しい 4 曲だけでなく、XML を持つ既存の内蔵曲
 (`kakkou` / `london-bridge` / `long-long-ago`)も対象にする。
+
+**`<id>.musicxml` という決め打ちでは書けない。** 2 つの理由で落ちる。
+
+- `london-bridge` の XML は **`gakufu/ロンドン橋.musicxml`**(ファイル名が曲 ID と違う)
+- `kakkou` と `london-bridge` の `<work-title>` は **「無題のスコア」**(曲名は CLI の
+  `--title` で付けた)。meta を渡さずに変換すると title が合わず必ず落ちる
+
+→ **テストの中に曲ごとの表を持つ。**
+
+| id | xmlFile | title | difficulty |
+|---|---|---|---|
+| `kakkou` | `gakufu/kakkou.musicxml` | かっこう | 1 |
+| `london-bridge` | `gakufu/ロンドン橋.musicxml` | ロンドン橋 | 1 |
+| `long-long-ago` | `gakufu/long-long-ago.musicxml` | ロング ロング アゴー | 1 |
+| `augustin` | `gakufu/augustin.musicxml` | かわいいオーガスティン | 1 |
+| `acc-a-single` | `gakufu/acc-a-single.musicxml` | A 単音 | 1 |
+| `acc-b-chord` | `gakufu/acc-b-chord.musicxml` | B 和音 | 1 |
+| `acc-c-thumbunder` | `gakufu/acc-c-thumbunder.musicxml` | C 指くぐり | 1 |
+
+**`doremi` は入れない。** 手書きの JSON で元の MusicXML が存在しないため
+([musicXmlStore.ts:51](../../src/songs/musicXmlStore.ts))。
+
+書き方:
+
+- XML は **`fs.readFileSync`** で読む(`?raw` は使わない。mock の話が絡むだけで得が無い)。
+  `accuracyPatterns.test.ts` が既に同じ形で動いており、cwd はプロジェクトルートで確定
+- 比較は **オブジェクト丸ごと `toEqual`**。`events` だけ比べると曲名のずれを拾えず、
+  「**タイトルを変えたのに JSON を作り直し忘れた**」(今回まさにやる操作)を捕まえられない
+- 置き場所は `tests/` 配下([vite.config.ts](../../vite.config.ts) の `include`)
 
 ### テスト B: 曲のレジストリと楽譜のレジストリが揃っている
 
@@ -194,6 +234,7 @@
 - [ ] 仕様書の 8.3 / F-04 / 8 章冒頭が実態と合っている
 - [ ] `npm run test` が全部通る(現在 341 件 + 追加ぶん)
 - [ ] **テスト A**(JSON と MusicXML の一致)が入っていて、わざと JSON を壊すと落ちる
+      (確認したら `git checkout` で**必ず戻す**)
 - [ ] **テスト B**(曲と楽譜のレジストリが揃っている)が入っている
 - [ ] `npx tsc --noEmit` が無警告 / `npm run build` が通る
 - [ ] 曲一覧に 8 曲出て、既定で選ばれる曲が変わっていない
@@ -231,3 +272,28 @@
 | 任意 | 先頭に足すと既定曲が変わる | 「末尾に足す」と明記 |
 | 任意 | 接頭辞を付ける案 | 採らない(「やらないこと」に記載) |
 | 任意 | 配布物が 67KB 増える | 気をつけること⑦に記載 |
+
+## レビューで直したこと(2 回目)
+
+1 回目の指摘 13 件は反映できていた。2 回目で出た分:
+
+| # | 指摘 | 対応 |
+|---|---|---|
+| 致命 1 | テスト A は `<id>.musicxml` 決め打ちだと必ず落ちる(ロンドン橋はファイル名が違う / かっこう・ロンドン橋は work-title が「無題のスコア」) | テストに曲ごとの表を持つ。比較は `toEqual` 丸ごと。`doremi` は対象外 |
+| 2 | `accuracy-measurement.md:100` は「削除+読み込み+確認」の複合行。機械的に消すと削除チェックが片側だけ消える | ファイルごとに「消す/残す」を一意に書いた |
+| 3 | `experiment-song-criteria.md` の読み込み手順は課題曲用で、消すと計画の②と矛盾 | 「消さない。1 行足すだけ」に変更 |
+| 4 | 仕様書 2.1(57 行目)のバイエル記述が漏れ / README の「残件」も宙に浮く | 両方を対象に追加。直さない箇所も列挙 |
+| 任意 | `?raw` は vitest で解決できるので mock は必須ではない | 注記を追加(テスト B は mock なしで書ける) |
+| 任意 | `experiment-script.md:36` の例示が A の値のまま | A/B/C の 3 行に分ける |
+| 任意 | テスト A の「わざと壊す」確認の戻し忘れ | `git checkout` で戻すと明記 |
+| 任意 | テスト A に `doremi` を入れない | 明記 |
+
+**実測で確認が取れたこと**(2 回目のレビューより):
+
+- 打鍵/イベント数は計画の表どおり(B は 33 打鍵 = 13 イベント)
+- `gen-accuracy-patterns.py` は完全に決定的。タイトルだけ変えても**音符は byte 単位で不変**
+- `accuracyPatterns.test.ts` の `label` は `describe()` の表示名だけで、実データは
+  `title` を明示的に渡しているため**タイトル変更で落ちない**
+- ng のタイトルの接尾辞「(わざと違う指)」は保たれる。`acc-ng-fingering.json` のキーは
+  ファイル名なので**無影響**
+- 曲ごとの meta 表を渡せば、既存 3 曲は `src/songs/*.json` と**完全一致する**
