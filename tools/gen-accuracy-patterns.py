@@ -81,9 +81,9 @@ C_NG = C_NG_FIG * 2
 
 PATTERNS = [
     # (表示名, ファイル名, ok, ng)。ng が None なら ok だけ作る(試奏で弾けなかったとき)
-    ("A-単音", "acc-a-single", A, A_NG),
-    ("B-和音", "acc-b-chord", B, B_NG),
-    ("C-指くぐり", "acc-c-thumbunder", C, C_NG),
+    ("A 単音", "acc-a-single", A, A_NG),
+    ("B 和音", "acc-b-chord", B, B_NG),
+    ("C 指くぐり", "acc-c-thumbunder", C, C_NG),
 ]
 
 
