@@ -20,14 +20,14 @@ vi.mock("../../gakufu/long-long-ago.musicxml?raw", () => ({
 vi.mock("../../gakufu/augustin.musicxml?raw", () => ({
   default: "<score-partwise>かわいいオーガスティン</score-partwise>",
 }));
-vi.mock("../../gakufu/acc-a-single.musicxml?raw", () => ({
-  default: "<score-partwise>A 単音</score-partwise>",
+vi.mock("../../gakufu/acc-fingers.musicxml?raw", () => ({
+  default: "<score-partwise>調査 1 指 1〜5</score-partwise>",
+}));
+vi.mock("../../gakufu/acc-scale.musicxml?raw", () => ({
+  default: "<score-partwise>調査 2 音階</score-partwise>",
 }));
 vi.mock("../../gakufu/acc-b-chord.musicxml?raw", () => ({
   default: "<score-partwise>B 和音</score-partwise>",
-}));
-vi.mock("../../gakufu/acc-c-thumbunder.musicxml?raw", () => ({
-  default: "<score-partwise>C 指くぐり</score-partwise>",
 }));
 
 /** localStorage の代わり(node 環境には無いため) */

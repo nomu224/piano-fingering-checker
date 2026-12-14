@@ -6,9 +6,9 @@
 // - 追加曲: アプリから読み込んでブラウザに保存したもの(F-09。userSongs.ts が管理)
 
 import type { Song } from "../core/types";
-import accASingleJson from "./acc-a-single.json";
 import accBChordJson from "./acc-b-chord.json";
-import accCThumbUnderJson from "./acc-c-thumbunder.json";
+import accFingersJson from "./acc-fingers.json";
+import accScaleJson from "./acc-scale.json";
 import augustinJson from "./augustin.json";
 import doremiJson from "./doremi.json";
 import kakkouJson from "./kakkou.json";
@@ -30,11 +30,19 @@ export const longLongAgo = longLongAgoJson as unknown as Song;
 export const augustin = augustinJson as unknown as Song;
 
 // 評価実験用の測定パターン(仕様書 8.3 (b) / F-13)。曲ではなく運指判定の精度を測る打鍵の並び。
-// わざと違う指を指示する ng 版は内蔵しない(紙に印刷して参加者に見せるもの。
-// アプリに入れると指示どおり弾いたのに「運指ミス 0」になり検出率が測れなくなる)
-export const accASingle = accASingleJson as unknown as Song;
+//
+// 調査 1: 中央ド(C4)から 1 オクターブ上のド(C5)の白鍵 8 音を、各音につき指 1〜5 で
+// 1 回ずつ押す(40 打鍵)。どの指をどの指と取り違えるか(混同行列)を見る。
+// 【分析上の注意】1 小節のなかは全部同じ音なので、**押した回数がずれても音の不一致として
+// 現れない**。ずれると以降の期待運指ラベルが 1 つずつずれ、指の推定が正しくても
+// 隣接指の取り違えとして記録される。音ミス 0 かつ 40 打鍵かつ最後まで到達した試行だけを使うこと
+export const accFingers = accFingersJson as unknown as Song;
+// 調査 2: ハ長調の音階(C4〜C5)の上行 + 下行(15 打鍵)。テンポを変えて複数回弾き、
+// 速さと精度の関係を見る。テンポはアプリでは示さない(外部のメトロノームを使う)
+export const accScale = accScaleJson as unknown as Song;
+// B 和音: 予備。調査 1・2 と調査 3 の課題曲はすべて単音なので、
+// 和音の精度を測る場面が他に無い。時間に余裕があるときだけ使う
 export const accBChord = accBChordJson as unknown as Song;
-export const accCThumbUnder = accCThumbUnderJson as unknown as Song;
 
 /**
  * 内蔵曲(リポジトリに含まれる曲)。
@@ -50,9 +58,9 @@ export const builtinSongs: Song[] = [
   londonBridge,
   longLongAgo,
   augustin,
-  accASingle,
+  accFingers,
+  accScale,
   accBChord,
-  accCThumbUnder,
 ];
 
 /**

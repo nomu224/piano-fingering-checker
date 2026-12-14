@@ -45,14 +45,14 @@ const BUILTIN = [
     title: "かわいいオーガスティン",
     difficulty: 1,
   },
-  { id: "acc-a-single", xmlFile: "gakufu/acc-a-single.musicxml", title: "A 単音", difficulty: 1 },
-  { id: "acc-b-chord", xmlFile: "gakufu/acc-b-chord.musicxml", title: "B 和音", difficulty: 1 },
   {
-    id: "acc-c-thumbunder",
-    xmlFile: "gakufu/acc-c-thumbunder.musicxml",
-    title: "C 指くぐり",
+    id: "acc-fingers",
+    xmlFile: "gakufu/acc-fingers.musicxml",
+    title: "調査 1 指 1〜5",
     difficulty: 1,
   },
+  { id: "acc-scale", xmlFile: "gakufu/acc-scale.musicxml", title: "調査 2 音階", difficulty: 1 },
+  { id: "acc-b-chord", xmlFile: "gakufu/acc-b-chord.musicxml", title: "B 和音", difficulty: 1 },
 ] as const;
 
 /** doremi は手書きの JSON で元の MusicXML が無い(仕様書 8.3)。上の表にも入れない */

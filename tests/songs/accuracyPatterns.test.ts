@@ -1,199 +1,191 @@
-// 判定精度の測定に使うパターン(P20)の回帰テスト
+// 判定精度の測定に使うパターンの回帰テスト
 //
 // これらは tools/gen-accuracy-patterns.py が作る実験の「刺激」そのもの。
 // 実験の当日に「打鍵が足りない」「運指が抜けている」ことに気づいても手遅れなので、
 // 生成し直すたびに機械で確かめる。
 //
-// 【打鍵数の根拠】混同行列(指定した指 × 推定された指)を作るため、
-// 1 条件あたり 4 人合計で 120 打鍵以上ほしい。1 人 30 打鍵 × 4 人 = 120。
+// 【2026-12-14 に設計変更】指導教員との相談で、アプリあり/なしの比較をやめ、
+// 研究全体が「アプリは指づかいを正しく当てられるか」の検証になった(仕様書 8.3)。
+//   旧: A 単音 / B 和音 / C 指くぐり × わざと違う指(ng)版
+//   新: 調査 1(指 1〜5)/ 調査 2(音階)+ B 和音(予備)
+// A・C と ng 版のファイルは当時の記録として gakufu/ に残っているが、曲一覧には入れないので
+// ここでも検べない(検べると、もう使わないものを直す羽目になる)。
 import { describe, expect, it } from "vitest";
 import { convertMusicXml } from "../../src/songs/musicxml";
 import type { Song } from "../../src/core/types";
 
-/** 最低限ほしい打鍵数(1 人 1 試行あたり) */
-const MIN_NOTES = 30;
+/** 調査 1 で使う音(中央ド C4 から 1 オクターブ上のド C5 まで。白鍵のみ) */
+const OCTAVE = [60, 62, 64, 65, 67, 69, 71, 72];
 
 const PATTERNS = [
-  { file: "acc-a-single", label: "A 単音" },
-  { file: "acc-b-chord", label: "B 和音" },
-  { file: "acc-c-thumbunder", label: "C 指くぐり" },
+  { file: "acc-fingers", label: "調査 1 指 1〜5", notes: 40, beats: 5 },
+  { file: "acc-scale", label: "調査 2 音階", notes: 15, beats: 4 },
+  { file: "acc-b-chord", label: "B 和音(予備)", notes: 33, beats: 4 },
 ];
 
-async function load(file: string): Promise<Song> {
+async function xmlOf(file: string): Promise<string> {
   const fs = await import("node:fs");
-  const xml = fs.readFileSync(`gakufu/${file}.musicxml`, "utf-8");
-  const { song } = convertMusicXml(xml, { id: file, title: file, difficulty: 1 });
+  return fs.readFileSync(`gakufu/${file}.musicxml`, "utf-8");
+}
+
+async function load(file: string): Promise<Song> {
+  const { song } = convertMusicXml(await xmlOf(file), {
+    id: file,
+    title: file,
+    difficulty: 1,
+  });
   return song;
 }
 
 describe("判定精度の測定パターン(gakufu/acc-*.musicxml)", () => {
-  for (const { file, label } of PATTERNS) {
+  for (const { file, label, notes, beats } of PATTERNS) {
     describe(label, () => {
-      it(`打鍵が ${MIN_NOTES} 以上ある`, async () => {
+      it(`打鍵がちょうど ${notes} ある(手順書の数字と合わせるため)`, async () => {
         const song = await load(file);
-        const notes = song.events.flatMap((e) => e.notes);
-        expect(notes.length).toBeGreaterThanOrEqual(MIN_NOTES);
+        const count = song.events.reduce((s, e) => s + e.notes.length, 0);
+        expect(count).toBe(notes);
       });
 
       it("すべての音に運指が付いている(付いていないと判定がスキップされる)", async () => {
         const song = await load(file);
-        const notes = song.events.flatMap((e) => e.notes);
-        expect(notes.every((n) => n.finger !== null)).toBe(true);
+        const missing = song.events.flatMap((e) => e.notes).filter((n) => n.finger === null);
+        expect(missing).toEqual([]);
       });
 
       it("すべて右手(主指標が右手のため)", async () => {
         const song = await load(file);
-        const notes = song.events.flatMap((e) => e.notes);
-        expect(notes.every((n) => n.hand === "R")).toBe(true);
+        const hands = new Set(song.events.flatMap((e) => e.notes).map((n) => n.hand));
+        expect([...hands]).toEqual(["R"]);
       });
 
       it("運指は 1〜5 の範囲", async () => {
         const song = await load(file);
-        const notes = song.events.flatMap((e) => e.notes);
-        for (const n of notes) {
+        for (const n of song.events.flatMap((e) => e.notes)) {
           expect(n.finger).toBeGreaterThanOrEqual(1);
           expect(n.finger).toBeLessThanOrEqual(5);
         }
       });
 
-      it("白鍵のハ長調の範囲(ド5〜ド6)に収まっている", async () => {
-        // 条件を増やさないため。黒鍵が混ざると「指が届かない」別の要因が入る
-        const song = await load(file);
-        const notes = song.events.flatMap((e) => e.notes);
-        const white = [72, 74, 76, 77, 79, 81, 83, 84];
-        expect(notes.every((n) => white.includes(n.midi))).toBe(true);
+      // 【拍子はテストでしか守れない】convertMusicXml は <time> を読まないので、
+      // 拍子が違っていても変換結果は同じで、他のテストは全部通ってしまう。
+      // 拍子は画面(OSMD)と印刷する紙にだけ効く。だから生成 XML を直接見る。
+      it(`拍子が ${beats}/4 で書かれている(画面と紙の見え方)`, async () => {
+        const xml = await xmlOf(file);
+        expect(xml).toContain(`<beats>${beats}</beats>`);
+        expect(xml).toContain("<beat-type>4</beat-type>");
       });
 
       it("和音の中で同じ指を 2 回使っていない(物理的に弾けない)", async () => {
         const song = await load(file);
-        for (const ev of song.events) {
-          const fingers = ev.notes.map((n) => n.finger);
+        for (const e of song.events) {
+          if (e.notes.length < 2) continue;
+          const fingers = e.notes.map((n) => n.finger);
           expect(new Set(fingers).size).toBe(fingers.length);
         }
       });
 
       it("和音の中で、音が高いほど指番号が大きい(右手で交差しない)", async () => {
-        // 単音の連なりには適用しない(手の移動で普通に起きるため)
         const song = await load(file);
-        for (const ev of song.events) {
-          if (ev.notes.length < 2) continue;
-          const sorted = [...ev.notes].sort((a, b) => a.midi - b.midi);
-          const fingers = sorted.map((n) => n.finger as number);
-          for (let i = 1; i < fingers.length; i++) {
-            expect(fingers[i]).toBeGreaterThan(fingers[i - 1]);
-          }
+        for (const e of song.events) {
+          if (e.notes.length < 2) continue;
+          const byPitch = [...e.notes].sort((a, b) => a.midi - b.midi);
+          const fingers = byPitch.map((n) => n.finger as number);
+          expect(fingers).toEqual([...fingers].sort((a, b) => a - b));
         }
       });
     });
   }
+});
 
-  it("3 条件とも、指 1〜5 がすべて 1 回以上出てくる(混同行列の行が空にならない)", async () => {
-    for (const { file } of PATTERNS) {
-      const song = await load(file);
-      const used = new Set(song.events.flatMap((e) => e.notes).map((n) => n.finger));
-      expect([...used].sort()).toEqual([1, 2, 3, 4, 5]);
+// ---- 調査 1 の形(混同行列が作れるか) ----
+//
+// 混同行列は「指示した指 × アプリが推定した指」の 5×5。行が空だと作れないので、
+// 各指が同じ回数ずつ出てくることを確かめる。
+describe("調査 1 の形", () => {
+  it("中央ド(C4)から 1 オクターブ上のド(C5)の白鍵 8 音だけを使う", async () => {
+    const song = await load("acc-fingers");
+    const midis = song.events.flatMap((e) => e.notes).map((n) => n.midi);
+    expect([...new Set(midis)].sort((a, b) => a - b)).toEqual(OCTAVE);
+  });
+
+  it("8 小節あり、1 小節 = 1 つの音 × 5 本の指になっている", async () => {
+    const song = await load("acc-fingers");
+    const byMeasure = new Map<number, typeof song.events>();
+    for (const e of song.events) {
+      // measureIndex は古いデータだと無い(省略可)ので、まず付いていることを確かめる。
+      // 楽譜表示(F-11)の現在位置はこの値で決まるため、抜けると位置が出ない
+      expect(e.measureIndex, "measureIndex が付いていない").toBeTypeOf("number");
+      const key = e.measureIndex as number;
+      const list = byMeasure.get(key) ?? [];
+      list.push(e);
+      byMeasure.set(key, list);
     }
+    expect([...byMeasure.keys()].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    for (const [measureIndex, events] of byMeasure) {
+      const notes = events.flatMap((e) => e.notes);
+      expect(notes).toHaveLength(5);
+      // 1 小節のなかは全部同じ音
+      expect(new Set(notes.map((n) => n.midi)).size).toBe(1);
+      // 指は 1 → 2 → 3 → 4 → 5 の順
+      expect(notes.map((n) => n.finger)).toEqual([1, 2, 3, 4, 5]);
+      // 小節の並びが OCTAVE の順(ド レ ミ ファ ソ ラ シ ド)
+      expect(notes[0].midi).toBe(OCTAVE[measureIndex]);
+    }
+  });
+
+  it("指 1〜5 がそれぞれ 8 回ずつ出る(混同行列の行が偏らない)", async () => {
+    const song = await load("acc-fingers");
+    const counts = new Map<number, number>();
+    for (const n of song.events.flatMap((e) => e.notes)) {
+      counts.set(n.finger as number, (counts.get(n.finger as number) ?? 0) + 1);
+    }
+    expect([...counts.entries()].sort((a, b) => a[0] - b[0])).toEqual([
+      [1, 8],
+      [2, 8],
+      [3, 8],
+      [4, 8],
+      [5, 8],
+    ]);
+  });
+
+  // 【分析上いちばん危ないところ】1 小節のなかは全部同じ音なので、
+  // 押した回数がずれても音の不一致として現れない。ずれると以降の期待運指ラベルが
+  // 1 つずつずれ、指の推定が正しくても隣接指の取り違えとして記録される。
+  // それを前提にした分析手順を手順書に書いてあるので、前提が崩れていないか確かめる。
+  it("単音だけでできている(和音が混ざると回数ずれの検出条件が変わる)", async () => {
+    const song = await load("acc-fingers");
+    for (const e of song.events) expect(e.notes).toHaveLength(1);
+    // イベント数 = 打鍵数。手順書の当日チェック「40 打鍵」はこれが前提
+    expect(song.events).toHaveLength(40);
   });
 });
 
-// ---- わざと違う指(ng)版と、指示運指の表 ----
-//
-// 【ここが一番危ない】指示運指 JSON の eventIndex は Python の generator が
-// 独自に数えた値で、アプリが使う番号は convertMusicXml() が数えた値。
-// ずれても何のエラーも出ず、**検出率の分母だけが静かに間違う**。
-// なので「JSON の全行がアプリ側の譜面と一致すること」を機械で確かめる。
-
-type NgRow = {
-  eventIndex: number;
-  midi: number;
-  scoreFinger: number;
-  instructedFinger: number;
-  changed: boolean;
-};
-
-async function ngTable(): Promise<Record<string, NgRow[]>> {
-  const fs = await import("node:fs");
-  return JSON.parse(fs.readFileSync("gakufu/print-only/acc-ng-fingering.json", "utf-8"));
-}
-
-describe("わざと違う指(ng)版", () => {
-  it("ng の楽譜が 2 本以上ある(試奏で弾けない条件を 1 つ見送っても成立する)", async () => {
-    const fs = await import("node:fs");
-    const files = fs
-      .readdirSync("gakufu/print-only")
-      .filter((f) => f.startsWith("acc-") && f.endsWith("-ng.musicxml"));
-    expect(files.length).toBeGreaterThanOrEqual(2);
+// ---- 調査 2 の形(標準の音階運指か) ----
+describe("調査 2 の形", () => {
+  it("ハ長調の音階を上行して下行する(C4 → C5 → C4)", async () => {
+    const song = await load("acc-scale");
+    const midis = song.events.flatMap((e) => e.notes).map((n) => n.midi);
+    expect(midis).toEqual([...OCTAVE, ...[...OCTAVE].reverse().slice(1)]);
   });
 
-  it("ng の楽譜はアプリに読み込む gakufu/ の直下に置かれていない(当日の取り違え防止)", async () => {
-    const fs = await import("node:fs");
-    const stray = fs.readdirSync("gakufu").filter((f) => f.includes("-ng."));
-    expect(stray).toEqual([]);
+  it("運指が標準(上行 1-2-3-1-2-3-4-5 / 下行 4-3-2-1-3-2-1)", async () => {
+    const song = await load("acc-scale");
+    const fingers = song.events.flatMap((e) => e.notes).map((n) => n.finger);
+    expect(fingers).toEqual([1, 2, 3, 1, 2, 3, 4, 5, 4, 3, 2, 1, 3, 2, 1]);
   });
 
-  it("指示運指の表の全行が、ok の楽譜の eventIndex / midi / finger と一致する", async () => {
-    // ★ ここがずれると検出率の分母が間違う(しかもエラーは出ない)
-    const table = await ngTable();
-    for (const [file, rows] of Object.entries(table)) {
-      const song = await load(file);
-      for (const row of rows) {
-        const ev = song.events[row.eventIndex];
-        expect(ev, `${file}: eventIndex ${row.eventIndex} が楽譜に無い`).toBeDefined();
-        const note = ev.notes.find((n) => n.midi === row.midi);
-        expect(
-          note,
-          `${file}: eventIndex ${row.eventIndex} に midi ${row.midi} が無い`,
-        ).toBeDefined();
-        expect(note?.finger, `${file}: eventIndex ${row.eventIndex} midi ${row.midi} の指`).toBe(
-          row.scoreFinger,
-        );
-      }
-    }
-  });
-
-  it("表の行数が ok の楽譜の打鍵数と一致する(音の取りこぼしが無い)", async () => {
-    const table = await ngTable();
-    for (const [file, rows] of Object.entries(table)) {
-      const song = await load(file);
-      expect(rows.length).toBe(song.events.flatMap((e) => e.notes).length);
-    }
-  });
-
-  it("指を変えた音が 4 人で 50 打鍵以上ある(検出率の分母が足りるか)", async () => {
-    // 分母 = 指示した指 ≠ 譜面の指 かつ判定できた打鍵。
-    // 判定不能で抜ける分があるので、余裕を見て 1 人 13 打鍵(4 人で 52)を下限にする
-    const table = await ngTable();
-    for (const [file, rows] of Object.entries(table)) {
-      const changed = rows.filter((r) => r.changed).length;
-      expect(changed * 4, `${file} の分母`).toBeGreaterThanOrEqual(50);
-    }
-  });
-
-  it("changed の印が scoreFinger と instructedFinger の違いと合っている", async () => {
-    const table = await ngTable();
-    for (const rows of Object.values(table)) {
-      for (const r of rows) {
-        expect(r.changed).toBe(r.scoreFinger !== r.instructedFinger);
-      }
-    }
-  });
-
-  it("指示した指も 1〜5 の範囲で、和音の中で重複・交差しない(弾けない運指を渡さない)", async () => {
-    const table = await ngTable();
-    for (const [file, rows] of Object.entries(table)) {
-      const byEvent = new Map<number, NgRow[]>();
-      for (const r of rows) {
-        expect(r.instructedFinger).toBeGreaterThanOrEqual(1);
-        expect(r.instructedFinger).toBeLessThanOrEqual(5);
-        byEvent.set(r.eventIndex, [...(byEvent.get(r.eventIndex) ?? []), r]);
-      }
-      for (const [idx, ev] of byEvent) {
-        if (ev.length < 2) continue;
-        const sorted = [...ev].sort((a, b) => a.midi - b.midi);
-        const fingers = sorted.map((r) => r.instructedFinger);
-        expect(new Set(fingers).size, `${file} ${idx}: 和音で同じ指`).toBe(fingers.length);
-        expect(fingers, `${file} ${idx}: 和音で指が交差`).toEqual([...fingers].sort());
-      }
-    }
+  it("親指のくぐりと指またぎが 1 回ずつ入る(指くぐりの精度もここで測る)", async () => {
+    const song = await load("acc-scale");
+    const notes = song.events.flatMap((e) => e.notes);
+    // くぐり: 上がっているのに指番号が下がる(ミ 3 → ファ 1)
+    const under = notes.filter(
+      (n, i) => i > 0 && n.midi > notes[i - 1].midi && (n.finger as number) < (notes[i - 1].finger as number),
+    );
+    // またぎ: 下がっているのに指番号が上がる(ファ 1 → ミ 3)
+    const over = notes.filter(
+      (n, i) => i > 0 && n.midi < notes[i - 1].midi && (n.finger as number) > (notes[i - 1].finger as number),
+    );
+    expect(under).toHaveLength(1);
+    expect(over).toHaveLength(1);
   });
 });

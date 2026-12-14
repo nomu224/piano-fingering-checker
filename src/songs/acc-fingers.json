@@ -1,6 +1,6 @@
 {
-  "id": "acc-a-single",
-  "title": "A 単音",
+  "id": "acc-fingers",
+  "title": "調査 1 指 1〜5",
   "difficulty": 1,
   "events": [
     {
@@ -11,7 +11,7 @@
       "posInMeasure": 1,
       "notes": [
         {
-          "midi": 72,
+          "midi": 60,
           "finger": 1,
           "hand": "R"
         }
@@ -25,7 +25,7 @@
       "posInMeasure": 2,
       "notes": [
         {
-          "midi": 74,
+          "midi": 60,
           "finger": 2,
           "hand": "R"
         }
@@ -39,7 +39,7 @@
       "posInMeasure": 3,
       "notes": [
         {
-          "midi": 76,
+          "midi": 60,
           "finger": 3,
           "hand": "R"
         }
@@ -53,7 +53,7 @@
       "posInMeasure": 4,
       "notes": [
         {
-          "midi": 77,
+          "midi": 60,
           "finger": 4,
           "hand": "R"
         }
@@ -61,13 +61,13 @@
     },
     {
       "index": 4,
-      "measure": 2,
-      "measureIndex": 1,
-      "onsetQuarters": 0,
-      "posInMeasure": 1,
+      "measure": 1,
+      "measureIndex": 0,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
       "notes": [
         {
-          "midi": 79,
+          "midi": 60,
           "finger": 5,
           "hand": "R"
         }
@@ -77,12 +77,12 @@
       "index": 5,
       "measure": 2,
       "measureIndex": 1,
-      "onsetQuarters": 1,
-      "posInMeasure": 2,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
       "notes": [
         {
-          "midi": 77,
-          "finger": 4,
+          "midi": 62,
+          "finger": 1,
           "hand": "R"
         }
       ]
@@ -91,12 +91,12 @@
       "index": 6,
       "measure": 2,
       "measureIndex": 1,
-      "onsetQuarters": 2,
-      "posInMeasure": 3,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
       "notes": [
         {
-          "midi": 76,
-          "finger": 3,
+          "midi": 62,
+          "finger": 2,
           "hand": "R"
         }
       ]
@@ -105,40 +105,40 @@
       "index": 7,
       "measure": 2,
       "measureIndex": 1,
-      "onsetQuarters": 3,
-      "posInMeasure": 4,
+      "onsetQuarters": 2,
+      "posInMeasure": 3,
       "notes": [
         {
-          "midi": 74,
-          "finger": 2,
+          "midi": 62,
+          "finger": 3,
           "hand": "R"
         }
       ]
     },
     {
       "index": 8,
-      "measure": 3,
-      "measureIndex": 2,
-      "onsetQuarters": 0,
-      "posInMeasure": 1,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 3,
+      "posInMeasure": 4,
       "notes": [
         {
-          "midi": 72,
-          "finger": 1,
+          "midi": 62,
+          "finger": 4,
           "hand": "R"
         }
       ]
     },
     {
       "index": 9,
-      "measure": 3,
-      "measureIndex": 2,
-      "onsetQuarters": 1,
-      "posInMeasure": 2,
+      "measure": 2,
+      "measureIndex": 1,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
       "notes": [
         {
-          "midi": 74,
-          "finger": 2,
+          "midi": 62,
+          "finger": 5,
           "hand": "R"
         }
       ]
@@ -147,12 +147,12 @@
       "index": 10,
       "measure": 3,
       "measureIndex": 2,
-      "onsetQuarters": 2,
-      "posInMeasure": 3,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
       "notes": [
         {
-          "midi": 76,
-          "finger": 3,
+          "midi": 64,
+          "finger": 1,
           "hand": "R"
         }
       ]
@@ -161,39 +161,39 @@
       "index": 11,
       "measure": 3,
       "measureIndex": 2,
-      "onsetQuarters": 3,
-      "posInMeasure": 4,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
       "notes": [
         {
-          "midi": 77,
-          "finger": 4,
+          "midi": 64,
+          "finger": 2,
           "hand": "R"
         }
       ]
     },
     {
       "index": 12,
-      "measure": 4,
-      "measureIndex": 3,
-      "onsetQuarters": 0,
-      "posInMeasure": 1,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 2,
+      "posInMeasure": 3,
       "notes": [
         {
-          "midi": 79,
-          "finger": 5,
+          "midi": 64,
+          "finger": 3,
           "hand": "R"
         }
       ]
     },
     {
       "index": 13,
-      "measure": 4,
-      "measureIndex": 3,
-      "onsetQuarters": 1,
-      "posInMeasure": 2,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 3,
+      "posInMeasure": 4,
       "notes": [
         {
-          "midi": 77,
+          "midi": 64,
           "finger": 4,
           "hand": "R"
         }
@@ -201,14 +201,14 @@
     },
     {
       "index": 14,
-      "measure": 4,
-      "measureIndex": 3,
-      "onsetQuarters": 2,
-      "posInMeasure": 3,
+      "measure": 3,
+      "measureIndex": 2,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
       "notes": [
         {
-          "midi": 76,
-          "finger": 3,
+          "midi": 64,
+          "finger": 5,
           "hand": "R"
         }
       ]
@@ -217,109 +217,109 @@
       "index": 15,
       "measure": 4,
       "measureIndex": 3,
-      "onsetQuarters": 3,
-      "posInMeasure": 4,
-      "notes": [
-        {
-          "midi": 74,
-          "finger": 2,
-          "hand": "R"
-        }
-      ]
-    },
-    {
-      "index": 16,
-      "measure": 5,
-      "measureIndex": 4,
       "onsetQuarters": 0,
       "posInMeasure": 1,
       "notes": [
         {
-          "midi": 72,
+          "midi": 65,
           "finger": 1,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 17,
-      "measure": 5,
-      "measureIndex": 4,
+      "index": 16,
+      "measure": 4,
+      "measureIndex": 3,
       "onsetQuarters": 1,
       "posInMeasure": 2,
       "notes": [
         {
-          "midi": 74,
+          "midi": 65,
           "finger": 2,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 18,
-      "measure": 5,
-      "measureIndex": 4,
+      "index": 17,
+      "measure": 4,
+      "measureIndex": 3,
       "onsetQuarters": 2,
       "posInMeasure": 3,
       "notes": [
         {
-          "midi": 76,
+          "midi": 65,
           "finger": 3,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 19,
-      "measure": 5,
-      "measureIndex": 4,
+      "index": 18,
+      "measure": 4,
+      "measureIndex": 3,
       "onsetQuarters": 3,
       "posInMeasure": 4,
       "notes": [
         {
-          "midi": 77,
+          "midi": 65,
           "finger": 4,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 20,
-      "measure": 6,
-      "measureIndex": 5,
-      "onsetQuarters": 0,
-      "posInMeasure": 1,
+      "index": 19,
+      "measure": 4,
+      "measureIndex": 3,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
       "notes": [
         {
-          "midi": 79,
+          "midi": 65,
           "finger": 5,
           "hand": "R"
         }
       ]
     },
     {
+      "index": 20,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 67,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
       "index": 21,
-      "measure": 6,
-      "measureIndex": 5,
+      "measure": 5,
+      "measureIndex": 4,
       "onsetQuarters": 1,
       "posInMeasure": 2,
       "notes": [
         {
-          "midi": 77,
-          "finger": 4,
+          "midi": 67,
+          "finger": 2,
           "hand": "R"
         }
       ]
     },
     {
       "index": 22,
-      "measure": 6,
-      "measureIndex": 5,
+      "measure": 5,
+      "measureIndex": 4,
       "onsetQuarters": 2,
       "posInMeasure": 3,
       "notes": [
         {
-          "midi": 76,
+          "midi": 67,
           "finger": 3,
           "hand": "R"
         }
@@ -327,125 +327,125 @@
     },
     {
       "index": 23,
-      "measure": 6,
-      "measureIndex": 5,
+      "measure": 5,
+      "measureIndex": 4,
       "onsetQuarters": 3,
       "posInMeasure": 4,
       "notes": [
         {
-          "midi": 74,
-          "finger": 2,
+          "midi": 67,
+          "finger": 4,
           "hand": "R"
         }
       ]
     },
     {
       "index": 24,
-      "measure": 7,
-      "measureIndex": 6,
-      "onsetQuarters": 0,
-      "posInMeasure": 1,
+      "measure": 5,
+      "measureIndex": 4,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
       "notes": [
         {
-          "midi": 72,
-          "finger": 1,
-          "hand": "R"
-        }
-      ]
-    },
-    {
-      "index": 25,
-      "measure": 7,
-      "measureIndex": 6,
-      "onsetQuarters": 1,
-      "posInMeasure": 2,
-      "notes": [
-        {
-          "midi": 74,
-          "finger": 2,
-          "hand": "R"
-        }
-      ]
-    },
-    {
-      "index": 26,
-      "measure": 7,
-      "measureIndex": 6,
-      "onsetQuarters": 2,
-      "posInMeasure": 3,
-      "notes": [
-        {
-          "midi": 76,
-          "finger": 3,
-          "hand": "R"
-        }
-      ]
-    },
-    {
-      "index": 27,
-      "measure": 7,
-      "measureIndex": 6,
-      "onsetQuarters": 3,
-      "posInMeasure": 4,
-      "notes": [
-        {
-          "midi": 77,
-          "finger": 4,
-          "hand": "R"
-        }
-      ]
-    },
-    {
-      "index": 28,
-      "measure": 8,
-      "measureIndex": 7,
-      "onsetQuarters": 0,
-      "posInMeasure": 1,
-      "notes": [
-        {
-          "midi": 79,
+          "midi": 67,
           "finger": 5,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 29,
-      "measure": 8,
-      "measureIndex": 7,
-      "onsetQuarters": 1,
-      "posInMeasure": 2,
+      "index": 25,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
       "notes": [
         {
-          "midi": 77,
-          "finger": 4,
+          "midi": 69,
+          "finger": 1,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 30,
-      "measure": 8,
-      "measureIndex": 7,
+      "index": 26,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 69,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "measure": 6,
+      "measureIndex": 5,
       "onsetQuarters": 2,
       "posInMeasure": 3,
       "notes": [
         {
-          "midi": 76,
+          "midi": 69,
           "finger": 3,
           "hand": "R"
         }
       ]
     },
     {
-      "index": 31,
-      "measure": 8,
-      "measureIndex": 7,
+      "index": 28,
+      "measure": 6,
+      "measureIndex": 5,
       "onsetQuarters": 3,
       "posInMeasure": 4,
       "notes": [
         {
-          "midi": 74,
+          "midi": 69,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "measure": 6,
+      "measureIndex": 5,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 69,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 0,
+      "posInMeasure": 1,
+      "notes": [
+        {
+          "midi": 71,
+          "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 71,
           "finger": 2,
           "hand": "R"
         }
@@ -453,14 +453,112 @@
     },
     {
       "index": 32,
-      "measure": 9,
-      "measureIndex": 8,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 2,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 71,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 3,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 71,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "measure": 7,
+      "measureIndex": 6,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 71,
+          "finger": 5,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "measure": 8,
+      "measureIndex": 7,
       "onsetQuarters": 0,
       "posInMeasure": 1,
       "notes": [
         {
           "midi": 72,
           "finger": 1,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "measure": 8,
+      "measureIndex": 7,
+      "onsetQuarters": 1,
+      "posInMeasure": 2,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 2,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "measure": 8,
+      "measureIndex": 7,
+      "onsetQuarters": 2,
+      "posInMeasure": 3,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 3,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "measure": 8,
+      "measureIndex": 7,
+      "onsetQuarters": 3,
+      "posInMeasure": 4,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 4,
+          "hand": "R"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "measure": 8,
+      "measureIndex": 7,
+      "onsetQuarters": 4,
+      "posInMeasure": 5,
+      "notes": [
+        {
+          "midi": 72,
+          "finger": 5,
           "hand": "R"
         }
       ]

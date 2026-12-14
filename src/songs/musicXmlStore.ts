@@ -16,9 +16,9 @@
 import kakkouXml from "../../gakufu/kakkou.musicxml?raw";
 import longLongAgoXml from "../../gakufu/long-long-ago.musicxml?raw";
 import augustinXml from "../../gakufu/augustin.musicxml?raw";
-import accASingleXml from "../../gakufu/acc-a-single.musicxml?raw";
 import accBChordXml from "../../gakufu/acc-b-chord.musicxml?raw";
-import accCThumbUnderXml from "../../gakufu/acc-c-thumbunder.musicxml?raw";
+import accFingersXml from "../../gakufu/acc-fingers.musicxml?raw";
+import accScaleXml from "../../gakufu/acc-scale.musicxml?raw";
 import londonBridgeXml from "../../gakufu/ロンドン橋.musicxml?raw";
 
 /** 追加曲の XML を保存するキーの接頭辞 */
@@ -57,9 +57,9 @@ export const builtinMusicXml: Readonly<Record<string, string>> = {
   "london-bridge": londonBridgeXml,
   "long-long-ago": longLongAgoXml,
   augustin: augustinXml,
-  "acc-a-single": accASingleXml,
+  "acc-fingers": accFingersXml,
+  "acc-scale": accScaleXml,
   "acc-b-chord": accBChordXml,
-  "acc-c-thumbunder": accCThumbUnderXml,
 };
 
 /** 曲 ID の XML を取り出す(無ければ null) */
