@@ -107,11 +107,11 @@ function makeJson(
   // 打鍵の時刻を 1 秒おきに振る(所要時間のテスト用)
   const timed = log.map((e, i) => ({ ...e, timestampMs: 1000 + i * 1000 }));
   return {
-    songId: "task-a",
-    songTitle: "課題曲A",
+    songId: "acc-fingers",
+    songTitle: "調査 1 指 1〜5",
     exportedAt: "2026-11-29T01:00:00.000Z",
     mode: "recordOnly",
-    participantId: "P01-Aon-pre",
+    participantId: "P01-fingers",
     finished: true,
     settings: {
       feedbackEnabled: true,
@@ -242,13 +242,41 @@ describe("進み具合", () => {
 });
 
 describe("条件と設定", () => {
-  it("参加者 ID を 4 つに分解する", () => {
-    const s = stats([ok()], { participantId: "P07-Bof-t2", mode: "recordOnly" });
+  it("参加者 ID を分解する(調査 2 = 音階のテンポ)", () => {
+    const s = stats([ok()], { participantId: "P07-scale-120", mode: "recordOnly" });
     expect(s.participant).toBe("P07");
-    expect(s.song).toBe("B");
-    expect(s.condition).toBe("of");
-    expect(s.trial).toBe("t2");
+    expect(s.survey).toBe("2");
+    expect(s.variant).toBe("120");
+    expect(s.retry).toBe("");
     expect(s.warnings).not.toContain("idFormat");
+  });
+
+  it("調査 1 は variant が空(テンポも曲も無い)", () => {
+    const s = stats([ok()], { participantId: "P01-fingers", mode: "recordOnly" });
+    expect(s.survey).toBe("1");
+    expect(s.variant).toBe("");
+    expect(s.warnings).not.toContain("idFormat");
+  });
+
+  it("調査 3 は曲が variant に入る", () => {
+    const s = stats([ok()], { participantId: "P03-song-aug", mode: "normal" });
+    expect(s.survey).toBe("3");
+    expect(s.variant).toBe("aug");
+    expect(s.warnings).not.toContain("idFormat");
+  });
+
+  it("弾き直し(-r2)を読み取る", () => {
+    const s = stats([ok()], { participantId: "P01-fingers-r2", mode: "recordOnly" });
+    expect(s.survey).toBe("1");
+    expect(s.retry).toBe("2");
+    expect(s.warnings).not.toContain("idFormat");
+  });
+
+  // テンポを打ち間違えると、集計で別の条件として並んでしまい気付きにくい。
+  // ID_PATTERN がテンポを列挙しているのはこれを拾うため
+  it("用意していないテンポの ID は警告を出す", () => {
+    expect(warningsOf([ok()], { participantId: "P01-scale-100", mode: "recordOnly" }))
+      .toContain("idFormat");
   });
 
   it("書式が違う ID は警告を出し、生の文字列を残す", () => {
@@ -301,21 +329,24 @@ describe("警告", () => {
   it("通常モードなのに音が OFF なら feedbackOffInNormal(条件が成立していない)", () => {
     const over = {
       mode: "normal",
-      participantId: "P01-Aon-t1",
+      participantId: "P01-song-lla",
       settings: { undeterminedAsMiss: false, targetHands: "both", feedbackEnabled: false },
     };
     expect(warningsOf([ok()], over)).toContain("feedbackOffInNormal");
   });
 
-  it("ID の条件とモードが食い違えば modeMismatch(タブの取り違え)", () => {
-    // アプリあり条件の練習なのに記録のみモードで取られている
-    expect(warningsOf([ok()], { participantId: "P01-Aon-t1", mode: "recordOnly" }))
+  it("ID の調査番号とモードが食い違えば modeMismatch(タブの取り違え)", () => {
+    // 調査 1・2 は「記録のみ」タブ。練習タブで取っていたら取り違え
+    expect(warningsOf([ok()], { participantId: "P01-fingers", mode: "normal" }))
       .toContain("modeMismatch");
-    // アプリなし条件の練習は記録のみで正しい
-    expect(warningsOf([ok()], { participantId: "P01-Aof-t1", mode: "recordOnly" }))
+    expect(warningsOf([ok()], { participantId: "P01-scale-060", mode: "normal" }))
+      .toContain("modeMismatch");
+    expect(warningsOf([ok()], { participantId: "P01-fingers", mode: "recordOnly" }))
       .not.toContain("modeMismatch");
-    // テストは条件によらず常に記録のみ
-    expect(warningsOf([ok()], { participantId: "P01-Aon-post", mode: "recordOnly" }))
+    // 調査 3 は「練習」タブ。記録のみで取っていたら取り違え
+    expect(warningsOf([ok()], { participantId: "P01-song-lla", mode: "recordOnly" }))
+      .toContain("modeMismatch");
+    expect(warningsOf([ok()], { participantId: "P01-song-lla", mode: "normal" }))
       .not.toContain("modeMismatch");
   });
 
@@ -355,7 +386,7 @@ describe("markDuplicates", () => {
   it("同じ試行を 2 回保存したものに印を付ける", () => {
     const a = stats([ok(), miss()]);
     const b = { ...stats([ok(), miss()]), file: "copy.json" };
-    const c = stats([ok()], { participantId: "P02-Aon-pre" });
+    const c = stats([ok()], { participantId: "P02-fingers" });
     const marked = markDuplicates([a, b, c]);
     expect(marked[0].warnings).toContain("possibleDuplicate");
     expect(marked[1].warnings).toContain("possibleDuplicate");

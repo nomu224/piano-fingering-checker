@@ -16,7 +16,16 @@ import type { JudgmentEntry } from "../core/types";
 const HIGH_UNDETERMINED_RATE = 0.3;
 
 /** 参加者 ID の書式: 参加者-曲と条件-試行(例 P01-Aon-pre) */
-const ID_PATTERN = /^(P\d{2})-([A-Z])(on|of)-(pre|t[1-3]|post)$/;
+// 参加者 ID の形(2026-12-14 の設計変更後)。台本・記録用紙と揃えること。
+//   調査 1  P01-fingers
+//   調査 2  P01-scale-060 / -120 / -180 / -240
+//   調査 3  P01-song-lla / P01-song-aug
+//   弾き直したときは末尾に -r2(例 P01-fingers-r2)
+//
+// テンポと曲を列挙しているのは、打ち間違い(P01-scale-100 など)を
+// idFormat の警告で拾うため。テンポを変えたらここも直す
+const ID_PATTERN =
+  /^(P\d{2})-(fingers|scale-(?:060|120|180|240)|song-(?:lla|aug))(?:-r(\d))?$/;
 
 /**
  * 警告の種類。自由文にせず固定のコードにする
@@ -64,11 +73,12 @@ export interface RunStats {
   participantIdRaw: string;
   /** ID を分解したもの(分解できなければ空文字) */
   participant: string;
-  song: string;
-  /** on = アプリあり条件 / of = アプリなし条件 */
-  condition: string;
-  /** pre / t1 / t2 / t3 / post */
-  trial: string;
+  /** 調査の番号(1 = 指 1〜5 / 2 = 音階 / 3 = 曲) */
+  survey: string;
+  /** 調査 2 ならテンポ(060 など)、調査 3 なら曲(lla / aug)、調査 1 は空 */
+  variant: string;
+  /** 弾き直したときの回数(-r2 の 2)。1 回で済んだら空 */
+  retry: string;
   // ---- 条件 ----
   mode: string;
   songId: string;
@@ -137,9 +147,9 @@ export const CSV_COLUMNS: readonly (keyof RunStats)[] = [
   "file",
   "participantIdRaw",
   "participant",
-  "song",
-  "condition",
-  "trial",
+  "survey",
+  "variant",
+  "retry",
   "mode",
   "songId",
   "songTitle",
@@ -203,9 +213,9 @@ function emptyStats(file: string, warnings: WarningCode[], raw = ""): RunStats {
     file,
     participantIdRaw: raw,
     participant: "",
-    song: "",
-    condition: "",
-    trial: "",
+    survey: "",
+    variant: "",
+    retry: "",
     mode: "",
     songId: "",
     songTitle: "",
@@ -237,9 +247,18 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
   const rawId = typeof json.participantId === "string" ? json.participantId : "";
   const matched = ID_PATTERN.exec(rawId.trim());
   const participant = matched ? matched[1] : "";
-  const song = matched ? matched[2] : "";
-  const condition = matched ? matched[3] : "";
-  const trial = matched ? matched[4] : "";
+  const task = matched ? matched[2] : "";
+  // 調査の番号(1 / 2 / 3)。混同行列は調査 1 からしか作らないので、ここで分けておく
+  const survey = task.startsWith("fingers")
+    ? "1"
+    : task.startsWith("scale")
+      ? "2"
+      : task.startsWith("song")
+        ? "3"
+        : "";
+  // 調査 2 ならテンポ(060 など)、調査 3 なら曲(lla / aug)、調査 1 は空
+  const variant = task.includes("-") ? task.slice(task.indexOf("-") + 1) : "";
+  const retry = matched && matched[3] !== undefined ? matched[3] : "";
   if (!matched) warnings.push("idFormat");
 
   // ---- モード・設定 ----
@@ -258,13 +277,11 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
   if (targetHands !== "" && targetHands !== "both") warnings.push("targetHandsNotBoth");
   if (mode === "normal" && feedbackEnabled === false) warnings.push("feedbackOffInNormal");
 
-  // ID の条件と mode が合っているか(当日のタブ取り違えを後から見つける)
+  // ID の調査番号と mode が合っているか(当日のタブ取り違えを後から見つける)
+  //   調査 1・2 → 記録のみ(測定中にビープや判定の文字で弾き方が変わらないように)
+  //   調査 3    → 練習(アプリありで弾いてもらうため)
   if (matched) {
-    const expected = trial === "pre" || trial === "post"
-      ? "recordOnly"
-      : condition === "on"
-        ? "normal"
-        : "recordOnly";
+    const expected = survey === "3" ? "normal" : "recordOnly";
     if (mode !== expected) warnings.push("modeMismatch");
   }
 
@@ -399,9 +416,9 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
     file: fileName,
     participantIdRaw: rawId,
     participant,
-    song,
-    condition,
-    trial,
+    survey,
+    variant,
+    retry,
     mode,
     songId: typeof json.songId === "string" ? json.songId : "",
     songTitle: typeof json.songTitle === "string" ? json.songTitle : "",
