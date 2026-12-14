@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
-"""実験で配る楽譜 6 枚を 1 つの HTML にまとめて、1 回の印刷で刷れるようにする。
+"""実験で配る楽譜を 1 つの HTML にまとめて、1 回の印刷で刷れるようにする。
 
-print-score.html は 1 曲ずつファイルを選ぶ作りで、6 回エクスプローラーを
+print-score.html は 1 曲ずつファイルを選ぶ作りで、枚数のぶんエクスプローラーを
 開くことになる。こちらは**楽譜を HTML に埋め込んである**ので、
-ダブルクリックで開いて Ctrl+P を 1 回押すだけで 6 ページ出る。
+ダブルクリックで開いて Ctrl+P を 1 回押すだけで全部出る。
+
+【2026-12-14 に 6 枚 → 2 枚】指導教員との相談で精度調査が差し替わり、
+「わざと違う指(ng)」の紙が要らなくなった(調査 1 がすべての指を試すため)。
 
 【なぜ埋め込むのか】
 file:// で開いたページは fetch でファイルを読めない(ブラウザが止める)。
@@ -14,6 +17,10 @@ file:// で開いたページは fetch でファイルを読めない(ブラウ�
 **紙の運指とアプリの運指が食い違う**。それを防ぐため、埋め込んだ中身が
 gakufu/ の元ファイルと一致しているかを tests/songs/printSheet.test.ts が確かめている。
 
+【拡大率の既定は 1.6】参加者はこの紙の指番号を見ながら弾くので、小さいと読めない。
+1.0 だと A4 の上 3 分の 1 しか使わず、音符も指番号も小さすぎた。
+白紙のページが混ざるときだけ下げる。
+
 使い方:  python tools/gen-print-sheet.py
 """
 import io
@@ -21,14 +28,13 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# 印刷する順番。ok を 3 枚 → ng を 3 枚(重ねたときに分けやすい)
+# 印刷する順番。実験で弾いてもらう順と同じにする
+#
+# B 和音は予備なので刷らない(時間に余裕があるときだけ使う。
+# 必要になったら ("gakufu/acc-b-chord.musicxml", "予備") を足して刷り直す)
 SHEETS = [
-    ("gakufu/acc-a-single.musicxml", "指示どおり"),
-    ("gakufu/acc-b-chord.musicxml", "指示どおり"),
-    ("gakufu/acc-c-thumbunder.musicxml", "指示どおり"),
-    ("gakufu/print-only/acc-a-single-ng.musicxml", "わざと違う指"),
-    ("gakufu/print-only/acc-b-chord-ng.musicxml", "わざと違う指"),
-    ("gakufu/print-only/acc-c-thumbunder-ng.musicxml", "わざと違う指"),
+    ("gakufu/acc-fingers.musicxml", "調査 1"),
+    ("gakufu/acc-scale.musicxml", "調査 2"),
 ]
 
 OUT = os.path.join(ROOT, "tools", "print-sheet.html")
@@ -52,7 +58,7 @@ html = """<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8" />
-<title>実験で配る楽譜 6 枚</title>
+<title>実験で配る楽譜 2 枚</title>
 <script src="../node_modules/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js"></script>
 <style>
   body { margin: 0; background: #f4f4f4; font-family: "Meiryo", sans-serif; }
@@ -73,9 +79,9 @@ html = """<!DOCTYPE html>
 </head>
 <body>
 <div id="bar">
-  <b>実験で配る楽譜 6 枚</b>
-  <label>拡大率: <input type="number" id="zoom" value="1.0" step="0.1" min="0.4" max="2.0" style="width:60px"></label>
-  <button id="print" disabled>この 6 枚を印刷する</button>
+  <b>実験で配る楽譜 2 枚</b>
+  <label>拡大率: <input type="number" id="zoom" value="1.6" step="0.1" min="0.4" max="2.0" style="width:60px"></label>
+  <button id="print" disabled>この 2 枚を印刷する</button>
   <span id="status">読み込み中…</span>
   <span style="font-size:13px;color:#555">
     印刷設定は <b>A4・縦・余白なし(または最小)</b>。

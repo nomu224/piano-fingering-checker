@@ -13,12 +13,8 @@ import { describe, expect, it } from "vitest";
 
 /** gen-print-sheet.py の SHEETS と同じ並び(ok 3 枚 → ng 3 枚) */
 const SHEETS = [
-  { src: "gakufu/acc-a-single.musicxml", kind: "指示どおり" },
-  { src: "gakufu/acc-b-chord.musicxml", kind: "指示どおり" },
-  { src: "gakufu/acc-c-thumbunder.musicxml", kind: "指示どおり" },
-  { src: "gakufu/print-only/acc-a-single-ng.musicxml", kind: "わざと違う指" },
-  { src: "gakufu/print-only/acc-b-chord-ng.musicxml", kind: "わざと違う指" },
-  { src: "gakufu/print-only/acc-c-thumbunder-ng.musicxml", kind: "わざと違う指" },
+  { src: "gakufu/acc-fingers.musicxml", kind: "調査 1" },
+  { src: "gakufu/acc-scale.musicxml", kind: "調査 2" },
 ];
 
 const html = readFileSync("tools/print-sheet.html", "utf-8");
@@ -52,15 +48,16 @@ describe("印刷用まとめページ", () => {
     });
   }
 
-  it("ng の楽譜はタイトルで見分けられる(当日の取り違え防止)", () => {
-    for (const { src, kind } of SHEETS) {
+  it("紙のタイトルがアプリの曲名と同じ(当日の取り違え防止)", () => {
+    // 参加者に渡す紙と、こちらが画面で選ぶ曲が同じものだと一目で分かるようにする
+    const expected: Record<string, string> = {
+      "gakufu/acc-fingers.musicxml": "調査 1 指 1〜5",
+      "gakufu/acc-scale.musicxml": "調査 2 音階",
+    };
+    for (const { src } of SHEETS) {
       const xml = readFileSync(src, "utf-8");
       const title = /<work-title>([^<]*)<\/work-title>/.exec(xml)?.[1] ?? "";
-      if (kind === "わざと違う指") {
-        expect(title, `${src}: ng なのにタイトルで見分けられない`).toContain("わざと違う指");
-      } else {
-        expect(title, `${src}: ok なのに ng のタイトルが付いている`).not.toContain("わざと違う指");
-      }
+      expect(title, `${src}: 紙のタイトルがアプリの曲名と違う`).toBe(expected[src]);
     }
   });
 
