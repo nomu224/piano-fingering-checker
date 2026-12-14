@@ -20,7 +20,6 @@ const OCTAVE = [60, 62, 64, 65, 67, 69, 71, 72];
 const PATTERNS = [
   { file: "acc-fingers", label: "調査 1 指 1〜5", notes: 40, beats: 5 },
   { file: "acc-scale", label: "調査 2 音階", notes: 15, beats: 4 },
-  { file: "acc-b-chord", label: "B 和音(予備)", notes: 33, beats: 4 },
 ];
 
 async function xmlOf(file: string): Promise<string> {

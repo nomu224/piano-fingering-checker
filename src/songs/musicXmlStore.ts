@@ -16,7 +16,6 @@
 import kakkouXml from "../../gakufu/kakkou.musicxml?raw";
 import longLongAgoXml from "../../gakufu/long-long-ago.musicxml?raw";
 import augustinXml from "../../gakufu/augustin.musicxml?raw";
-import accBChordXml from "../../gakufu/acc-b-chord.musicxml?raw";
 import accFingersXml from "../../gakufu/acc-fingers.musicxml?raw";
 import accScaleXml from "../../gakufu/acc-scale.musicxml?raw";
 import londonBridgeXml from "../../gakufu/ロンドン橋.musicxml?raw";
@@ -59,7 +58,6 @@ export const builtinMusicXml: Readonly<Record<string, string>> = {
   augustin: augustinXml,
   "acc-fingers": accFingersXml,
   "acc-scale": accScaleXml,
-  "acc-b-chord": accBChordXml,
 };
 
 /** 曲 ID の XML を取り出す(無ければ null) */

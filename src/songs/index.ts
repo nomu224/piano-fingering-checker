@@ -6,7 +6,6 @@
 // - 追加曲: アプリから読み込んでブラウザに保存したもの(F-09。userSongs.ts が管理)
 
 import type { Song } from "../core/types";
-import accBChordJson from "./acc-b-chord.json";
 import accFingersJson from "./acc-fingers.json";
 import accScaleJson from "./acc-scale.json";
 import augustinJson from "./augustin.json";
@@ -40,9 +39,6 @@ export const accFingers = accFingersJson as unknown as Song;
 // 調査 2: ハ長調の音階(C4〜C5)の上行 + 下行(15 打鍵)。テンポを変えて複数回弾き、
 // 速さと精度の関係を見る。テンポはアプリでは示さない(外部のメトロノームを使う)
 export const accScale = accScaleJson as unknown as Song;
-// B 和音: 予備。調査 1・2 と調査 3 の課題曲はすべて単音なので、
-// 和音の精度を測る場面が他に無い。時間に余裕があるときだけ使う
-export const accBChord = accBChordJson as unknown as Song;
 
 /**
  * 内蔵曲(リポジトリに含まれる曲)。
@@ -60,7 +56,6 @@ export const builtinSongs: Song[] = [
   augustin,
   accFingers,
   accScale,
-  accBChord,
 ];
 
 /**

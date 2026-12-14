@@ -15,7 +15,6 @@
 #           指 1→2→3→4→5 で 1 回ずつ。40 打鍵。どの指をどの指と取り違えるか(混同行列)
 #   調査 2  ハ長調の音階(C4〜C5)の上行 + 下行。15 打鍵。
 #           これをテンポを変えて複数回弾き、速さと精度の関係を見る
-#   B 和音  ドミソ(1-3-5)とレファ(2-4)。使っていない指が重なる場面(予備)
 #
 # 実行: python tools/gen-accuracy-patterns.py   (gakufu/ に書き出す)
 import io, os
@@ -72,7 +71,6 @@ B_BARS = B_FIG * 3 + [[([72,76,79],[1,3,5],4)]]  # 10x3 + 3 = 33 打鍵
 PATTERNS = [
     ("調査 1 指 1〜5", "acc-fingers", FINGERS_BARS, 5, True),
     ("調査 2 音階",   "acc-scale",   SCALE_BARS,   4, False),
-    ("B 和音",        "acc-b-chord", B_BARS,       4, False),
 ]
 
 

@@ -52,7 +52,6 @@ const BUILTIN = [
     difficulty: 1,
   },
   { id: "acc-scale", xmlFile: "gakufu/acc-scale.musicxml", title: "調査 2 音階", difficulty: 1 },
-  { id: "acc-b-chord", xmlFile: "gakufu/acc-b-chord.musicxml", title: "B 和音", difficulty: 1 },
 ] as const;
 
 /** doremi は手書きの JSON で元の MusicXML が無い(仕様書 8.3)。上の表にも入れない */

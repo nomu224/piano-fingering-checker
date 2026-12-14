@@ -26,9 +26,6 @@ vi.mock("../../gakufu/acc-fingers.musicxml?raw", () => ({
 vi.mock("../../gakufu/acc-scale.musicxml?raw", () => ({
   default: "<score-partwise>調査 2 音階</score-partwise>",
 }));
-vi.mock("../../gakufu/acc-b-chord.musicxml?raw", () => ({
-  default: "<score-partwise>B 和音</score-partwise>",
-}));
 
 /** localStorage の代わり(node 環境には無いため) */
 function createFakeStorage(): Storage {
