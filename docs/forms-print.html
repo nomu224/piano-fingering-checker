@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  このファイルは自動生成です。直接編集しないこと。
+  中身を直すときは docs/experiment-forms.md を直して、
+  python tools/gen-forms-print.py を実行し直す。
+  もとの md のハッシュ: 1fca6b0f720d5e97
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>実験で使う書類(同意書・アンケート)</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 15mm; }
+  body {
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 10pt; line-height: 1.6; color: #000;
+    max-width: 180mm; margin: 0 auto; padding: 10mm;
+  }
+  h1 { font-size: 15pt; border-bottom: 2px solid #000; padding-bottom: 4px; margin: 0 0 10px; }
+  h2 { font-size: 13pt; margin: 14px 0 6px; }
+  h3 { font-size: 11.5pt; margin: 12px 0 4px; border-left: 4px solid #666; padding-left: 7px; }
+  p { margin: 5px 0; }
+  ul { margin: 5px 0 5px 1.1em; padding: 0; }
+  li { margin: 2px 0; }
+  code { font-family: inherit; background: #eee; padding: 0 3px; }
+  .note { background: #f4f4f4; border-left: 3px solid #999; padding: 6px 10px; margin: 8px 0; font-size: 9.5pt; }
+  /* 署名欄や記入欄が紙の境目で割れないようにする。
+     とくに同意書は 2 枚にまたがるので、署名が分断されると書けなくなる */
+  .fill { border: 1px solid #000; padding: 7px 10px; margin: 8px 0; page-break-inside: avoid; }
+  table, .note { page-break-inside: avoid; }
+  h1, h2, h3 { page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { border: 1px solid #000; padding: 5px 7px; text-align: left; font-weight: normal; }
+  th { background: #eee; }
+  .pagebreak { page-break-after: always; }
+  .toolbar { background: #fffbe6; border: 1px solid #e0c000; padding: 8px 12px; margin-bottom: 12px; font-size: 9.5pt; }
+  @media print { .toolbar { display: none; } body { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <b>Ctrl+P で印刷してください。</b>A4・縦。1 枚目=同意書 / 2 枚目=事前アンケート / 3 枚目=事後アンケート。<br>
+  ⬜ で囲まれたところは、印刷する前に docs/experiment-forms.md で埋めてください
+  (氏名・連絡先・保存期間など)。
+</div>
+<h1>1. 実験参加の同意書</h1>
+<h2>研究協力のお願い</h2>
+<p><b>研究題目</b>: ピアノ初学者のための運指学習支援アプリケーションの開発</p>
+<p><b>実施者</b>: ⬜氏名⬜(大妻女子大学 社会情報学部 情報デザイン専攻)</p>
+<p><b>指導教員</b>: ⬜氏名⬜</p>
+<p><b>連絡先</b>: ⬜メールアドレス⬜</p>
+<h3>この研究について</h3>
+<p>ピアノを弾くときの「指づかい(運指)」の間違いを、カメラと電子ピアノで自動的に見つけて</p>
+<p>知らせるアプリを開発しています。このアプリが<b>どの指で弾いたかを正しく見分けられるか</b>を</p>
+<p>確かめるため、実際に弾いていただきたくお願いしています。</p>
+<h3>やっていただくこと(<b>約 30 分</b>)</h3>
+<p>1. 簡単な質問(ピアノの経験について)と、手の大きさの計測</p>
+<p>2. <b>同じ音を 5 本の指で順に押す</b>パターンを 1 回(40 回の打鍵)</p>
+<p>3. <b>音階を、速さを変えて 4 回</b>(1 回あたり 15 回の打鍵)</p>
+<p>4. <b>短い曲を 2 曲</b>、1 回ずつ</p>
+<p>5. 終わってからアンケートと聞き取り</p>
+<p><b>うまく弾けなくてまったく問題ありません。</b> 演奏の上手さを測る研究ではなく、</p>
+<p>アプリの判定が正しいかを調べる研究です。</p>
+<h3>記録するもの</h3>
+<ul>
+<li><b>どの鍵盤を、どの指で弾いたか</b>の記録(アプリが自動で保存します)</li>
+<li>アンケートの回答</li>
+<li><b>手元の動画</b>(スマートフォンで撮影します。下記)</li>
+</ul>
+<p><b>アプリのカメラ映像は保存も送信もしません。</b> 端末の中で指の位置を計算するだけで、</p>
+<p>映像そのものはどこにも残りません。</p>
+<p><b>手元の動画について</b></p>
+<ul>
+<li><b>鍵盤の上の手だけ</b>を撮影します。顔や全身は写しません</li>
+<li>使い道は 1 つだけです。<b>アプリの判定が合っていたかを、後から見て確かめる</b>ために使います</li>
+</ul>
+<p>(この研究では、動画が「正しい答え」の役割をします)</p>
+<ul>
+<li>あわせて、<b>手の形や爪の長さ</b>を確認することがあります</li>
+</ul>
+<p>(アプリの判定が当たりにくい原因を調べるため)</p>
+<ul>
+<li>卒業論文や発表に、<b>動画そのものを載せることはしません</b></li>
+<li>動画には音も入りますが、<b>音は分析に使いません</b></li>
+<li>確認が終わりしだい削除します(⬜◯月◯日まで⬜)</li>
+<li>撮影したくない場合は、<b>撮影なしでも参加できます</b>。遠慮なくお申し出ください</li>
+</ul>
+<h3>データの扱い</h3>
+<ul>
+<li>データは <code>P01</code> のような<b>記号で管理</b>し、<b>氏名とは結びつけません</b></li>
+<li>保存期間は⬜卒業後 1 年間など⬜。期間が過ぎたら<b>ファイルを削除</b>します</li>
+<li>管理者は実施者本人で、⬜パスワードをかけた個人の PC⬜ に保管します</li>
+<li><b>卒業論文と、学内での発表で結果を使います</b>(個人が特定される形では公表しません)</li>
+</ul>
+<h3>参加は自由です</h3>
+<ul>
+<li>参加しなくても、途中でやめても、<b>何の不利益もありません</b></li>
+<li>途中でやめたいときは、理由を言わずに「やめます」と伝えてください</li>
+<li>終わったあとでも、<b>⬜◯月◯日⬜ までに連絡いただければデータを削除</b>します</li>
+</ul>
+<p>(記号と氏名の対応表を持たないため、それ以降は特定できず削除できません)</p>
+<p>上記の説明を読み、理解したうえで、この研究に協力することに同意します。</p>
+<div class="fill">日付:          年     月     日<br>&nbsp;<br>お名前(署名):                                        <br>&nbsp;<br>参加者 ID(実施者が記入): P _ _</div>
+<div class="pagebreak"></div>
+<h1>2. 事前アンケート</h1>
+<p>参加者 ID: <code>P___</code></p>
+<div class="note">
+<div><b>この実験の参加者は全員、次の条件を満たす方です</b>(論文にはこの条件を書き、</div>
+<div>一人ひとりの経験は主な分析には使いません)。</div>
+</div>
+<p>&gt;</p>
+<div class="note">
+<div>ピアノの経験がある</div>
+<div>楽譜(五線譜)が読める</div>
+<div>この実験で使う楽譜を<b>初見で弾ける</b></div>
+<div>指づかいの基本を理解している</div>
+</div>
+<p><b>Q1. 何年くらい弾いていましたか。</b></p>
+<div class="fill">            年くらい</div>
+<p><b>Q2. 最後にピアノ(鍵盤)を弾いたのはいつ頃ですか。</b></p>
+<div class="fill" style="height:10mm"></div>
+<div class="note">
+<div>※ Q1・Q2 は<b>参考として伺うものです</b>。論文に載せるかどうかは未定で、</div>
+<div>個人が特定される形では公表しません。答えたくない場合は空欄で構いません。</div>
+</div>
+<div class="pagebreak"></div>
+<h1>3. 事後アンケート</h1>
+<p>参加者 ID: <code>P___</code></p>
+<p>次の項目に、当てはまるものを 1 つ選んでください。</p>
+<div class="note">
+<div><b>Q1〜Q3 は、最後に弾いた 2 曲(間違えると音が鳴ったとき)についてお答えください。</b></div>
+</div>
+<table>
+<tr><th></th><th>そう思わない ← → そう思う</th></tr>
+<tr><td><b>Q1. 自分の指づかいの間違いに気づくことができた</b></td><td>1 ・ 2 ・ 3 ・ 4 ・ 5</td></tr>
+<tr><td><b>Q2. 音(ビープ)で知らせる方法は分かりやすかった</b></td><td>1 ・ 2 ・ 3 ・ 4 ・ 5</td></tr>
+<tr><td><b>Q3. 画面の指の表示(緑と赤)は分かりやすかった</b></td><td>1 ・ 2 ・ 3 ・ 4 ・ 5</td></tr>
+<tr><td><b>Q4. このアプリは指づかいの練習に役立つと思う</b></td><td>1 ・ 2 ・ 3 ・ 4 ・ 5</td></tr>
+<tr><td><b>Q5. また使ってみたいと思う</b></td><td>1 ・ 2 ・ 3 ・ 4 ・ 5</td></tr>
+</table>
+<p><b>Q5b. 画面に出る楽譜と指番号は見やすかったですか。</b></p>
+<div class="fill" style="height:10mm"></div>
+<p><b>Q6. 使いにくかったところ、分かりにくかったところを教えてください。</b></p>
+<div class="fill" style="height:24mm"></div>
+<p><b>Q7. こうなっていたらもっと良い、と思うことがあれば教えてください。</b></p>
+<div class="fill" style="height:24mm"></div>
+<p><b>Q8. そのほか、気づいたことがあれば自由にお書きください。</b></p>
+<div class="fill" style="height:24mm"></div>
+<p>ご協力ありがとうございました。</p>
+</body>
+</html>
