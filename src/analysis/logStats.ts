@@ -16,16 +16,24 @@ import type { JudgmentEntry } from "../core/types";
 const HIGH_UNDETERMINED_RATE = 0.3;
 
 /** 参加者 ID の書式: 参加者-曲と条件-試行(例 P01-Aon-pre) */
-// 参加者 ID の形(2026-12-14 の設計変更後)。台本・記録用紙と揃えること。
-//   調査 1  P01-fingers
-//   調査 2  P01-scale-060 / -120 / -180 / -240
-//   調査 3  P01-song-lla / P01-song-aug
-//   弾き直したときは末尾に -r2(例 P01-fingers-r2)
+// 参加者 ID の形(2026-12-16 の変更後)。**番号だけ**。
+//   例: 1 / 2 / 99(通し練習)
 //
-// テンポと曲を列挙しているのは、打ち間違い(P01-scale-100 など)を
-// idFormat の警告で拾うため。テンポを変えたらここも直す
-const ID_PATTERN =
-  /^(P\d{2})-(fingers|scale-(?:060|120|180|240)|song-(?:lla|aug))(?:-r(\d))?$/;
+// 【番号だけにした理由】当日 4 人 × 7 回 = 28 回この欄を打つ。
+// 以前は P01-scale-180 のような文字列にしていたが、打ち間違いが起きやすく、
+// しかも中身は JSON から取れる:
+//   調査の種類 → songId(acc-fingers / acc-scale / 曲)
+//   弾いた速さ → 打鍵の時刻から実測できる(measuredBpm)
+// 打ち間違えようのない情報だけを人に打たせ、残りは機械で導く。
+const ID_PATTERN = /^(\d{1,2})$/;
+
+/** 曲 ID から調査の番号を決める(ID には入れないので、ここが唯一の判断箇所) */
+function surveyOfSong(songId: string): string {
+  if (songId === "acc-fingers") return "1";
+  if (songId === "acc-scale") return "2";
+  if (songId === "long-long-ago" || songId === "augustin") return "3";
+  return "";
+}
 
 /**
  * 警告の種類。自由文にせず固定のコードにする
@@ -75,10 +83,11 @@ export interface RunStats {
   participant: string;
   /** 調査の番号(1 = 指 1〜5 / 2 = 音階 / 3 = 曲) */
   survey: string;
-  /** 調査 2 ならテンポ(060 など)、調査 3 なら曲(lla / aug)、調査 1 は空 */
+  /** 調査 3 なら曲(lla / aug)。調査 1・2 は空(調査 2 の速さは measuredBpm) */
   variant: string;
   /** 弾き直したときの回数(-r2 の 2)。1 回で済んだら空 */
-  retry: string;
+  /** 打鍵の間隔から計算した実際のテンポ(♩=◯)。調査 2 の分析に使う */
+  measuredBpm: number | null;
   // ---- 条件 ----
   mode: string;
   songId: string;
@@ -149,7 +158,7 @@ export const CSV_COLUMNS: readonly (keyof RunStats)[] = [
   "participant",
   "survey",
   "variant",
-  "retry",
+  "measuredBpm",
   "mode",
   "songId",
   "songTitle",
@@ -215,7 +224,7 @@ function emptyStats(file: string, warnings: WarningCode[], raw = ""): RunStats {
     participant: "",
     survey: "",
     variant: "",
-    retry: "",
+    measuredBpm: null,
     mode: "",
     songId: "",
     songTitle: "",
@@ -243,23 +252,19 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
   const warnings: WarningCode[] = [];
   const log = json.log as JudgmentEntry[];
 
-  // ---- 参加者 ID の分解 ----
+  // ---- 参加者 ID(番号だけ)----
   const rawId = typeof json.participantId === "string" ? json.participantId : "";
   const matched = ID_PATTERN.exec(rawId.trim());
-  const participant = matched ? matched[1] : "";
-  const task = matched ? matched[2] : "";
-  // 調査の番号(1 / 2 / 3)。混同行列は調査 1 からしか作らないので、ここで分けておく
-  const survey = task.startsWith("fingers")
-    ? "1"
-    : task.startsWith("scale")
-      ? "2"
-      : task.startsWith("song")
-        ? "3"
-        : "";
-  // 調査 2 ならテンポ(060 など)、調査 3 なら曲(lla / aug)、調査 1 は空
-  const variant = task.includes("-") ? task.slice(task.indexOf("-") + 1) : "";
-  const retry = matched && matched[3] !== undefined ? matched[3] : "";
+  // 1 → "P01" に揃える(並べ替えたときに 10 が 2 より前に来ないように)
+  const participant = matched ? "P" + String(Number(matched[1])).padStart(2, "0") : "";
   if (!matched) warnings.push("idFormat");
+
+  // 調査の種類は曲 ID から決める(ID には入っていない)
+  const songId = typeof json.songId === "string" ? json.songId : "";
+  const survey = surveyOfSong(songId);
+  // 調査 3 なら曲(lla / aug)。調査 1・2 は空(調査 2 の速さは measuredBpm を見る)
+  const variant =
+    survey === "3" ? (songId === "long-long-ago" ? "lla" : "aug") : "";
 
   // ---- モード・設定 ----
   const mode = typeof json.mode === "string" ? json.mode : "";
@@ -280,7 +285,7 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
   // ID の調査番号と mode が合っているか(当日のタブ取り違えを後から見つける)
   //   調査 1・2 → 記録のみ(測定中にビープや判定の文字で弾き方が変わらないように)
   //   調査 3    → 練習(アプリありで弾いてもらうため)
-  if (matched) {
+  if (survey !== "") {
     const expected = survey === "3" ? "normal" : "recordOnly";
     if (mode !== expected) warnings.push("modeMismatch");
   }
@@ -412,15 +417,32 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
       ? null
       : Math.round((times[times.length - 1] - times[0]) / 100) / 10;
 
+  // 実際に弾いた速さ(♩=◯)。打鍵と打鍵の間隔の**中央値**から計算する。
+  //
+  // 【平均ではなく中央値を使う理由】弾き始めの構えや、途中で止まった 1 回が
+  // 平均を大きく狂わせる。中央値なら、そういう外れ値を 1〜2 個含んでもほぼ動かない。
+  //
+  // 【これを出す理由】指示したテンポ(♩=60 など)どおりに弾けるとは限らない。
+  // 分析では「指示した速さ」ではなく「実際に弾いた速さ」と判定精度を突き合わせる。
+  // 調査 1・3 では音符の長さがまちまちなので、この値に意味はない(調査 2 用)。
+  let measuredBpm: number | null = null;
+  if (times.length >= 3) {
+    const gaps: number[] = [];
+    for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+    gaps.sort((a, b) => a - b);
+    const median = gaps[Math.floor(gaps.length / 2)];
+    if (median > 0) measuredBpm = Math.round(60000 / median);
+  }
+
   return {
     file: fileName,
     participantIdRaw: rawId,
     participant,
     survey,
     variant,
-    retry,
+    measuredBpm,
     mode,
-    songId: typeof json.songId === "string" ? json.songId : "",
+    songId,
     songTitle: typeof json.songTitle === "string" ? json.songTitle : "",
     exportedAt: typeof json.exportedAt === "string" ? json.exportedAt : "",
     finished: typeof json.finished === "boolean" ? json.finished : null,

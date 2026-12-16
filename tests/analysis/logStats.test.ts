@@ -111,7 +111,7 @@ function makeJson(
     songTitle: "調査 1 指 1〜5",
     exportedAt: "2026-11-29T01:00:00.000Z",
     mode: "recordOnly",
-    participantId: "P01-fingers",
+    participantId: "1",
     finished: true,
     settings: {
       feedbackEnabled: true,
@@ -242,41 +242,44 @@ describe("進み具合", () => {
 });
 
 describe("条件と設定", () => {
-  it("参加者 ID を分解する(調査 2 = 音階のテンポ)", () => {
-    const s = stats([ok()], { participantId: "P07-scale-120", mode: "recordOnly" });
+  it("参加者 ID は番号だけ。桁をそろえて P01 の形にする", () => {
+    const s = stats([ok()], { participantId: "7", songId: "acc-scale", mode: "recordOnly" });
     expect(s.participant).toBe("P07");
-    expect(s.survey).toBe("2");
-    expect(s.variant).toBe("120");
-    expect(s.retry).toBe("");
+    expect(s.participantIdRaw).toBe("7");
     expect(s.warnings).not.toContain("idFormat");
   });
 
-  it("調査 1 は variant が空(テンポも曲も無い)", () => {
-    const s = stats([ok()], { participantId: "P01-fingers", mode: "recordOnly" });
-    expect(s.survey).toBe("1");
-    expect(s.variant).toBe("");
-    expect(s.warnings).not.toContain("idFormat");
+  it("2 桁の番号もそのまま読む(通し練習の 99)", () => {
+    expect(stats([ok()], { participantId: "99", songId: "acc-fingers" }).participant).toBe("P99");
   });
 
-  it("調査 3 は曲が variant に入る", () => {
-    const s = stats([ok()], { participantId: "P03-song-aug", mode: "normal" });
-    expect(s.survey).toBe("3");
-    expect(s.variant).toBe("aug");
-    expect(s.warnings).not.toContain("idFormat");
+  // ID に調査の種類を入れるのをやめたので、曲 ID が唯一の手がかりになる。
+  // ここが狂うと、調査 2 の試行が調査 1 として集計されてしまう
+  it("調査の番号は曲 ID から決める", () => {
+    expect(stats([ok()], { songId: "acc-fingers" }).survey).toBe("1");
+    expect(stats([ok()], { songId: "acc-scale" }).survey).toBe("2");
+    expect(stats([ok()], { songId: "long-long-ago", mode: "normal" }).survey).toBe("3");
+    expect(stats([ok()], { songId: "augustin", mode: "normal" }).survey).toBe("3");
   });
 
-  it("弾き直し(-r2)を読み取る", () => {
-    const s = stats([ok()], { participantId: "P01-fingers-r2", mode: "recordOnly" });
-    expect(s.survey).toBe("1");
-    expect(s.retry).toBe("2");
-    expect(s.warnings).not.toContain("idFormat");
+  it("調査 1・2 は variant が空、調査 3 は曲が入る", () => {
+    expect(stats([ok()], { songId: "acc-fingers" }).variant).toBe("");
+    expect(stats([ok()], { songId: "acc-scale" }).variant).toBe("");
+    expect(stats([ok()], { songId: "long-long-ago", mode: "normal" }).variant).toBe("lla");
+    expect(stats([ok()], { songId: "augustin", mode: "normal" }).variant).toBe("aug");
+  });
+
+  it("実験で使わない曲は調査の番号が空になる(取り違えに気付けるように)", () => {
+    expect(stats([ok()], { songId: "kakkou" }).survey).toBe("");
   });
 
   // テンポを打ち間違えると、集計で別の条件として並んでしまい気付きにくい。
   // ID_PATTERN がテンポを列挙しているのはこれを拾うため
-  it("用意していないテンポの ID は警告を出す", () => {
-    expect(warningsOf([ok()], { participantId: "P01-scale-100", mode: "recordOnly" }))
-      .toContain("idFormat");
+  it("番号以外の ID は警告を出す(古い形・打ち間違い)", () => {
+    for (const bad of ["P01-scale-100", "P01-fingers", "ゆい", "1a", "100", ""]) {
+      expect(warningsOf([ok()], { participantId: bad, songId: "acc-scale" }))
+        .toContain("idFormat");
+    }
   });
 
   it("書式が違う ID は警告を出し、生の文字列を残す", () => {
@@ -335,18 +338,18 @@ describe("警告", () => {
     expect(warningsOf([ok()], over)).toContain("feedbackOffInNormal");
   });
 
-  it("ID の調査番号とモードが食い違えば modeMismatch(タブの取り違え)", () => {
+  it("曲とモードが食い違えば modeMismatch(タブの取り違え)", () => {
     // 調査 1・2 は「記録のみ」タブ。練習タブで取っていたら取り違え
-    expect(warningsOf([ok()], { participantId: "P01-fingers", mode: "normal" }))
+    expect(warningsOf([ok()], { songId: "acc-fingers", mode: "normal" }))
       .toContain("modeMismatch");
-    expect(warningsOf([ok()], { participantId: "P01-scale-060", mode: "normal" }))
+    expect(warningsOf([ok()], { songId: "acc-scale", mode: "normal" }))
       .toContain("modeMismatch");
-    expect(warningsOf([ok()], { participantId: "P01-fingers", mode: "recordOnly" }))
+    expect(warningsOf([ok()], { songId: "acc-fingers", mode: "recordOnly" }))
       .not.toContain("modeMismatch");
     // 調査 3 は「練習」タブ。記録のみで取っていたら取り違え
-    expect(warningsOf([ok()], { participantId: "P01-song-lla", mode: "recordOnly" }))
+    expect(warningsOf([ok()], { songId: "long-long-ago", mode: "recordOnly" }))
       .toContain("modeMismatch");
-    expect(warningsOf([ok()], { participantId: "P01-song-lla", mode: "normal" }))
+    expect(warningsOf([ok()], { songId: "long-long-ago", mode: "normal" }))
       .not.toContain("modeMismatch");
   });
 
@@ -417,5 +420,31 @@ describe("CSV の書き出し", () => {
     // クォート内のカンマを除いて数えると列数が合う
     const fields = line.match(/("([^"]|"")*"|[^,]*)(,|$)/g);
     expect(fields).not.toBeNull();
+  });
+});
+
+describe("実測テンポ", () => {
+  // 指示したテンポどおりに弾けるとは限らないので、実際の速さを打鍵の時刻から出す。
+  // 調査 2(音階を 4 つの速さで弾く)の分析はこの値を使う
+  const at = (ms: number[]) =>
+    computeRunStats(
+      { ...makeJson([]), log: ms.map((t) => ({ ...ok(), timestampMs: t })) },
+      "t.json",
+    ).measuredBpm;
+
+  it("打鍵の間隔から ♩=◯ を出す", () => {
+    expect(at([0, 1000, 2000, 3000])).toBe(60); // 1 秒おき = ♩=60
+    expect(at([0, 500, 1000, 1500])).toBe(120);
+    expect(at([0, 250, 500, 750])).toBe(240);
+  });
+
+  it("途中で 1 回止まっても引きずられない(平均ではなく中央値)", () => {
+    // 10 秒止まった 1 回が混ざっても、ほかが 0.5 秒おきなら ♩=120 のまま
+    expect(at([0, 500, 1000, 11000, 11500, 12000])).toBe(120);
+  });
+
+  it("打鍵が少なすぎるときは null", () => {
+    expect(at([0, 500])).toBeNull();
+    expect(at([])).toBeNull();
   });
 });
