@@ -15,7 +15,7 @@ import type { JudgmentEntry } from "../core/types";
 /** 右手の判定不能率がこれを超えたら警告を出す(分析から外すかの判断材料) */
 const HIGH_UNDETERMINED_RATE = 0.3;
 
-/** 参加者 ID の書式: 参加者-曲と条件-試行(例 P01-Aon-pre) */
+/** 参加者 ID の書式: 参加者番号だけ(例 1 / 01 / P01) */
 // 参加者 ID の形(2026-12-16 の変更後)。**番号だけ**。
 //   例: 1 / 2 / 99(通し練習)
 //
@@ -25,7 +25,13 @@ const HIGH_UNDETERMINED_RATE = 0.3;
 //   調査の種類 → songId(acc-fingers / acc-scale / 曲)
 //   弾いた速さ → 打鍵の時刻から実測できる(measuredBpm)
 // 打ち間違えようのない情報だけを人に打たせ、残りは機械で導く。
-const ID_PATTERN = /^(\d{1,2})$/;
+//
+// 【ゆるく受ける理由】2026-12-16 の 1 人目で、手順書が「番号だけ」としているのに
+// P01 と入力された。どちらも同じ人を指すのに全試行へ警告が付き、**本当の問題が
+// 44 件の警告に埋もれる**。意味が一つに決まる書き方は黙って受け入れる。
+//   受ける: 1 / 01 / P1 / P01 / p01
+//   弾く  : 空 / 100 / ゆい / P01-fingers(古い形)
+const ID_PATTERN = /^[Pp]?(\d{1,2})$/;
 
 /** 曲 ID から調査の番号を決める(ID には入れないので、ここが唯一の判断箇所) */
 function surveyOfSong(songId: string): string {
@@ -66,7 +72,7 @@ export const WARNING_TEXT: Record<WarningCode, string> = {
   modeMismatch: "ID の条件とモードが食い違う(タブを取り違えた可能性)",
   countsMismatch: "アプリ側の集計と数え直しが合わない",
   selfCheckMismatch: "内訳の合計がログ件数と合わない",
-  idFormat: "参加者 ID が決めた書式(P01-Aon-pre)になっていない",
+  idFormat: "参加者 ID が参加者番号になっていない(例 1 / 01 / P01)",
   legacyFormat: "古い形式の JSON(モードや参加者 ID が無い)",
   possibleDuplicate: "同じ試行を 2 回保存した疑い",
   parseError: "JSON の形が違う(集計できない)",
@@ -135,6 +141,8 @@ export interface RunStats {
   // ---- 時間 ----
   /** 最初と最後の打鍵の差(秒)。※ 一時停止中も進むので参考値 */
   durationSec: number | null;
+  /** 最初の打鍵の時刻。演奏の同一性を見分けるのに使う(CSV には出さない) */
+  firstTimestampMs: number | null;
   // ---- 設定のスナップショット ----
   set_undeterminedAsMiss: boolean | null;
   set_targetHands: string;
@@ -477,6 +485,7 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
     lastEventIndex,
     skippedEventCount: skippedEvents.size,
     durationSec,
+    firstTimestampMs: times.length === 0 ? null : times[0],
     set_undeterminedAsMiss: undeterminedAsMiss,
     set_targetHands: targetHands,
     set_feedbackEnabled: feedbackEnabled,
@@ -494,13 +503,19 @@ export function computeRunStats(json: unknown, fileName: string): RunStats {
 
 /**
  * 同じ試行を 2 回保存したものに警告を付ける。
- * 100 個のファイルを手で運ぶ運用では必ず起きるため。
- * 参加者 ID・曲・打鍵数・最初の打鍵時刻がすべて同じなら「同じ試行」とみなす。
+ * 40 個以上のファイルを手で運ぶ運用では必ず起きるため。
+ * 参加者 ID・曲・打鍵数・**最初の打鍵時刻**がすべて同じなら「同じ試行」とみなす。
+ *
+ * 【所要時間ではなく最初の打鍵時刻を使う理由】2026-12-16 の 1 人目で、
+ * ♩=187 と ♩=184 の試行が「二重保存」と誤検知された。調査 2 は同じ曲を
+ * 8 回弾くので、近いテンポだと所要時間が一致してしまう。
+ * **誤検知は本物より害が大きい**(良いデータを消しかねない)。
+ * 最初の打鍵時刻は performance.now() 由来で、別の演奏なら必ず違う。
  */
 export function markDuplicates(rows: readonly RunStats[]): RunStats[] {
   const seen = new Map<string, number>();
   const keyOf = (r: RunStats) =>
-    [r.participantIdRaw, r.songId, r.totalNoteOns, r.durationSec].join("|");
+    [r.participantIdRaw, r.songId, r.totalNoteOns, r.firstTimestampMs].join("|");
   for (const r of rows) {
     const k = keyOf(r);
     seen.set(k, (seen.get(k) ?? 0) + 1);

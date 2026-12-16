@@ -275,9 +275,19 @@ describe("条件と設定", () => {
 
   // テンポを打ち間違えると、集計で別の条件として並んでしまい気付きにくい。
   // ID_PATTERN がテンポを列挙しているのはこれを拾うため
-  it("番号以外の ID は警告を出す(古い形・打ち間違い)", () => {
-    for (const bad of ["P01-scale-100", "P01-fingers", "ゆい", "1a", "100", ""]) {
-      expect(warningsOf([ok()], { participantId: bad, songId: "acc-scale" }))
+  // 手順書は「番号だけ」としているが、P01 と書いても同じ人を指す。
+  // 意味が一つに決まる書き方を弾くと、全試行に警告が付いて本当の問題が埋もれる
+  it("P を付けても、0 で詰めても同じ参加者として読む", () => {
+    for (const id of ["1", "01", "P1", "P01", "p01"]) {
+      const s = stats([ok()], { participantId: id, songId: "acc-fingers" });
+      expect(s.participant, id).toBe("P01");
+      expect(s.warnings, id).not.toContain("idFormat");
+    }
+  });
+
+  it("意味が決まらない ID は警告を出す", () => {
+    for (const bad of ["P01-fingers", "ゆい", "1a", "100", "", "PP1"]) {
+      expect(warningsOf([ok()], { participantId: bad, songId: "acc-scale" }), bad)
         .toContain("idFormat");
     }
   });
@@ -446,5 +456,30 @@ describe("実測テンポ", () => {
   it("打鍵が少なすぎるときは null", () => {
     expect(at([0, 500])).toBeNull();
     expect(at([])).toBeNull();
+  });
+});
+
+describe("二重保存の誤検知", () => {
+  // 調査 2 は同じ曲を 8 回弾くので、近いテンポだと所要時間が一致する。
+  // 2026-12-16 の 1 人目で ♩=187 と ♩=184 が誤検知された
+  it("所要時間がたまたま同じでも、別の演奏なら二重保存にしない", () => {
+    const perf = (start: number) =>
+      computeRunStats(
+        {
+          ...makeJson([]),
+          songId: "acc-scale",
+          log: [ok(), ok(), ok()].map((e, i) => ({ ...e, timestampMs: start + i * 1000 })),
+        },
+        `t${start}.json`,
+      );
+    const marked = markDuplicates([perf(1000), perf(90000)]);
+    expect(marked[0].durationSec).toBe(marked[1].durationSec); // 所要時間は同じ
+    expect(marked[1].warnings).not.toContain("possibleDuplicate");
+  });
+
+  it("本当に同じ演奏を 2 回保存したら印を付ける", () => {
+    const a = stats([ok(), ok()], { songId: "acc-scale" });
+    const marked = markDuplicates([a, { ...a, file: "copy.json" }]);
+    expect(marked[1].warnings).toContain("possibleDuplicate");
   });
 });
